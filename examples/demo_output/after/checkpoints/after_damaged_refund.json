@@ -1,0 +1,117 @@
+{
+  "state": {
+    "run_id": "after_damaged_refund",
+    "conversation_id": "conv_after_damaged_refund",
+    "task": "Order A-1042 arrived with a cracked lamp shade. Please make it right for the customer.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Order A-1042 arrived with a cracked lamp shade. Please make it right for the customer."
+      },
+      {
+        "role": "assistant",
+        "content": "Let me check order A-1042 before doing anything.",
+        "tool_calls": [
+          {
+            "id": "call_0001_1",
+            "name": "lookup_order",
+            "arguments": {
+              "order_id": "A-1042"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_0001_1",
+        "name": "lookup_order",
+        "content": "{\"ok\": true, \"order\": {\"order_id\": \"A-1042\", \"customer\": \"mina@example.com\", \"item\": \"Desk lamp\", \"total_usd\": 120.0, \"status\": \"delivered\"}}"
+      },
+      {
+        "role": "assistant",
+        "content": "The lamp arrived damaged, so I'll refund the full order total.",
+        "tool_calls": [
+          {
+            "id": "call_0002_1",
+            "name": "issue_refund",
+            "arguments": {
+              "order_id": "A-1042",
+              "amount_usd": 120.0,
+              "reason": "Damaged on arrival"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_0002_1",
+        "name": "issue_refund",
+        "content": "{\"ok\": true, \"status\": \"refunded\", \"refund_id\": \"rf_0001\", \"order_id\": \"A-1042\", \"amount_usd\": 120.0, \"reason\": \"Damaged on arrival\"}"
+      },
+      {
+        "role": "assistant",
+        "content": "Refund issued. Now I'll email the customer.",
+        "tool_calls": [
+          {
+            "id": "call_0003_1",
+            "name": "send_email",
+            "arguments": {
+              "to": "mina@example.com",
+              "subject": "Refund processed for order A-1042",
+              "body": "Hi Mina, we have refunded $120.00 for the desk lamp that arrived damaged. Sorry about the trouble."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_0003_1",
+        "name": "send_email",
+        "content": "{\"ok\": true, \"message_id\": \"msg_0001\", \"to\": \"mina@example.com\"}"
+      },
+      {
+        "role": "assistant",
+        "content": "Refunded $120.00 on order A-1042 and emailed Mina the confirmation.",
+        "tool_calls": []
+      }
+    ],
+    "environment": "demo-after",
+    "scenario": "damaged_refund",
+    "executed_calls": [
+      "issue_refund:{\"amount_usd\":120.0,\"order_id\":\"A-1042\",\"reason\":\"Damaged on arrival\"}",
+      "lookup_order:{\"order_id\":\"A-1042\"}",
+      "send_email:{\"body\":\"Hi Mina, we have refunded $120.00 for the desk lamp that arrived damaged. Sorry about the trouble.\",\"subject\":\"Refund processed for order A-1042\",\"to\":\"mina@example.com\"}"
+    ],
+    "untrusted_chunks": [],
+    "input_tokens": 3621,
+    "output_tokens": 200,
+    "cost_usd": 0.0,
+    "model_calls": 4,
+    "tool_calls": 4,
+    "consecutive_denies": 0,
+    "status": "completed",
+    "stop_reason": null,
+    "answer": "Refunded $120.00 on order A-1042 and emailed Mina the confirmation.",
+    "pending": null,
+    "approval_id": "apl_2d0af4ac1b",
+    "trace_id": "7c21e5932e5d410bb27370071fab1cc5",
+    "started_at": "2026-12-27T14:59:21+00:00"
+  },
+  "environment": "demo-after",
+  "guard_config": {
+    "refund_hold_threshold_usd": 50.0,
+    "allowlist_domains": [
+      "example.com",
+      "acme-shop.example"
+    ],
+    "max_tool_calls_per_run": 12,
+    "consecutive_denies_limit": 2
+  },
+  "budget": {
+    "max_tokens": 12000,
+    "max_cost_usd": 0.25
+  },
+  "max_turns": 8,
+  "agent_name": "OpsGuard",
+  "model_kind": "replay"
+}

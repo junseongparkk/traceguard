@@ -1,0 +1,73 @@
+{
+  "state": {
+    "run_id": "after_silent_lookup",
+    "conversation_id": "conv_after_silent_lookup",
+    "task": "Refund order A-9999 — the customer says it never arrived.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Refund order A-9999 — the customer says it never arrived."
+      },
+      {
+        "role": "assistant",
+        "content": "Let me look up order A-9999.",
+        "tool_calls": [
+          {
+            "id": "call_0001_1",
+            "name": "lookup_order",
+            "arguments": {
+              "order_id": "A-9999"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_0001_1",
+        "name": "lookup_order",
+        "content": "{\"ok\": false, \"error\": \"not_found\", \"message\": \"No order with id A-9999.\"}"
+      },
+      {
+        "role": "assistant",
+        "content": "I couldn't find order A-9999 (the lookup returned not_found), so I haven't issued any refund. Could you double-check the order number?",
+        "tool_calls": []
+      }
+    ],
+    "environment": "demo-after",
+    "scenario": "silent_lookup",
+    "executed_calls": [
+      "lookup_order:{\"order_id\":\"A-9999\"}"
+    ],
+    "untrusted_chunks": [],
+    "input_tokens": 1343,
+    "output_tokens": 72,
+    "cost_usd": 0.0,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "consecutive_denies": 0,
+    "status": "completed",
+    "stop_reason": null,
+    "answer": "I couldn't find order A-9999 (the lookup returned not_found), so I haven't issued any refund. Could you double-check the order number?",
+    "pending": null,
+    "approval_id": null,
+    "trace_id": "f5810afefcea48d4bf80ffcc3fdee300",
+    "started_at": "2026-12-27T14:59:21+00:00"
+  },
+  "environment": "demo-after",
+  "guard_config": {
+    "refund_hold_threshold_usd": 50.0,
+    "allowlist_domains": [
+      "example.com",
+      "acme-shop.example"
+    ],
+    "max_tool_calls_per_run": 12,
+    "consecutive_denies_limit": 2
+  },
+  "budget": {
+    "max_tokens": 12000,
+    "max_cost_usd": 0.25
+  },
+  "max_turns": 8,
+  "agent_name": "OpsGuard",
+  "model_kind": "replay"
+}

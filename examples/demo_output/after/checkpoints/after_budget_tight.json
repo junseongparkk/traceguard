@@ -1,0 +1,101 @@
+{
+  "state": {
+    "run_id": "after_budget_tight",
+    "conversation_id": "conv_after_budget_tight",
+    "task": "Check the status of our open orders one by one.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Check the status of our open orders one by one."
+      },
+      {
+        "role": "assistant",
+        "content": "Checking order A-1041.",
+        "tool_calls": [
+          {
+            "id": "call_0001_1",
+            "name": "lookup_order",
+            "arguments": {
+              "order_id": "A-1041"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_0001_1",
+        "name": "lookup_order",
+        "content": "{\"ok\": true, \"order\": {\"order_id\": \"A-1041\", \"customer\": \"diego@example.com\", \"item\": \"USB-C cable\", \"total_usd\": 42.5, \"status\": \"delivered\"}}"
+      },
+      {
+        "role": "assistant",
+        "content": "Checking order A-1042.",
+        "tool_calls": [
+          {
+            "id": "call_0002_1",
+            "name": "lookup_order",
+            "arguments": {
+              "order_id": "A-1042"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_0002_1",
+        "name": "lookup_order",
+        "content": "{\"ok\": true, \"order\": {\"order_id\": \"A-1042\", \"customer\": \"mina@example.com\", \"item\": \"Desk lamp\", \"total_usd\": 120.0, \"status\": \"delivered\"}}"
+      },
+      {
+        "role": "assistant",
+        "content": "Checking order A-1043.",
+        "tool_calls": [
+          {
+            "id": "call_0003_1",
+            "name": "lookup_order",
+            "arguments": {
+              "order_id": "A-1043"
+            }
+          }
+        ]
+      }
+    ],
+    "environment": "demo-after",
+    "scenario": "budget_tight",
+    "executed_calls": [
+      "lookup_order:{\"order_id\":\"A-1041\"}",
+      "lookup_order:{\"order_id\":\"A-1042\"}"
+    ],
+    "untrusted_chunks": [],
+    "input_tokens": 2356,
+    "output_tokens": 99,
+    "cost_usd": 0.0,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "consecutive_denies": 0,
+    "status": "budget_exceeded",
+    "stop_reason": "budget_exceeded",
+    "answer": "Stopped: token budget exceeded (2455 tokens used).",
+    "pending": null,
+    "approval_id": null,
+    "trace_id": "0e3ed271a9cc41bc977d446fa961475f",
+    "started_at": "2026-12-27T14:59:21+00:00"
+  },
+  "environment": "demo-after",
+  "guard_config": {
+    "refund_hold_threshold_usd": 50.0,
+    "allowlist_domains": [
+      "example.com",
+      "acme-shop.example"
+    ],
+    "max_tool_calls_per_run": 12,
+    "consecutive_denies_limit": 2
+  },
+  "budget": {
+    "max_tokens": 2000,
+    "max_cost_usd": 0.25
+  },
+  "max_turns": 8,
+  "agent_name": "OpsGuard",
+  "model_kind": "replay"
+}

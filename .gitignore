@@ -1,0 +1,17 @@
+# virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# local runs and secrets
+runs/
+.env
+.DS_Store

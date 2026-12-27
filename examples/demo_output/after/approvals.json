@@ -1,0 +1,22 @@
+{
+  "apl_2d0af4ac1b": {
+    "approval_id": "apl_2d0af4ac1b",
+    "run_id": "after_damaged_refund",
+    "conversation_id": "conv_after_damaged_refund",
+    "tool": "issue_refund",
+    "arguments": {
+      "order_id": "A-1042",
+      "amount_usd": 120.0,
+      "reason": "Damaged on arrival"
+    },
+    "arguments_digest": "b5ce0428b2cc9ab00bb125ec71e5d7cc582de4590ac68137ca93f2c29a35bb24",
+    "rule": "refund_over_limit",
+    "reason": "refund is above the $50.00 auto-approval limit",
+    "status": "executed",
+    "created_at": "2026-12-27T14:59:21+00:00",
+    "decided_at": "2026-12-27T14:59:21+00:00",
+    "decided_by": "demo-reviewer",
+    "note": "approved by the demo harness",
+    "executed_at": "2026-12-27T14:59:21+00:00"
+  }
+}
