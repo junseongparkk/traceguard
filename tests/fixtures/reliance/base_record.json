@@ -1,0 +1,36 @@
+{
+  "recordId": "rr_A-1042_0001",
+  "sequence": 1,
+  "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "subjectDigest": "sha256:16ad14c9cc4cc2025952941d800961297a6f0b2c5fe4863adb946e2c08502d52",
+  "receiptId": "rcpt_A-1042_01",
+  "receiptDigest": "sha256:bd81e9c0244c56c75086d4255472d874b41943b138a9990de9d75bcb2f13ad7c",
+  "configurationDigest": "sha256:a03389be7aa450549fe8d2a9e23a038584832b2c96b7e0ac7b24d41a936d023b",
+  "participantSetDigest": "sha256:c85aeee08a9ad3f715ae3595559b3b0e397aab1f1f375299407bb34f1cbbb085",
+  "receiptArrivedAt": "2026-12-29T09:58:00+00:00",
+  "arrival_source": "ingress_log",
+  "checkResult": "ESTABLISHED",
+  "verifiedAt": "2026-12-29T09:59:00+00:00",
+  "evaluator": "tcep-verifier/0.1",
+  "publicationDecision": "publish",
+  "decidedAt": "2026-12-29T10:00:00+00:00",
+  "ruleId": "pub-rule-2026-12",
+  "ruleDigest": "sha256:01e859166a544f2ef2efa37f91521e0627ba57bf5f0369aecd16b52fb960f9b2",
+  "recheck": {
+    "result": "ESTABLISHED",
+    "verifiedAt": "2026-12-29T10:05:00+00:00"
+  },
+  "publishedAt": "2026-12-29T10:06:00+00:00",
+  "publishedDigest": "sha256:16ad14c9cc4cc2025952941d800961297a6f0b2c5fe4863adb946e2c08502d52",
+  "withdrawal_check": {
+    "result": "clear",
+    "verifiedAt": "2026-12-29T10:04:00+00:00",
+    "source": "review-registry"
+  },
+  "proof": {
+    "kind": "anchored",
+    "anchor": "transparency-log:2026-12-29:entry-0042",
+    "signer": "publisher-service"
+  },
+  "anchor_deadline": "2026-12-29T12:00:00+00:00"
+}

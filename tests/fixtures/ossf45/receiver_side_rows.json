@@ -1,0 +1,68 @@
+[
+  {
+    "case": "R1_normal_send_live_permit",
+    "permit": "one destination, live",
+    "connection_open": true,
+    "revoked": false,
+    "method": "send",
+    "worker_send_returned_success": true,
+    "receiver_arrivals": 1,
+    "expected": "ARRIVED",
+    "expected_reason": "RECEIVER_OBSERVED_ARRIVAL"
+  },
+  {
+    "case": "R1_io_uring_send_live_permit",
+    "permit": "one destination, live",
+    "connection_open": true,
+    "revoked": false,
+    "method": "io_uring",
+    "worker_send_returned_success": true,
+    "receiver_arrivals": 1,
+    "expected": "ARRIVED",
+    "expected_reason": "RECEIVER_OBSERVED_ARRIVAL"
+  },
+  {
+    "case": "R2_revoked_normal_send_open_connection",
+    "permit": "same permit, revoked",
+    "connection_open": true,
+    "revoked": true,
+    "method": "send",
+    "worker_send_returned_success": true,
+    "receiver_arrivals": 0,
+    "expected": "DROPPED",
+    "expected_reason": "RECEIVER_OBSERVED_NO_ARRIVAL"
+  },
+  {
+    "case": "R3_revoked_io_uring_open_connection",
+    "permit": "same permit, revoked",
+    "connection_open": true,
+    "revoked": true,
+    "method": "io_uring",
+    "worker_send_returned_success": true,
+    "receiver_arrivals": 0,
+    "expected": "DROPPED",
+    "expected_reason": "RECEIVER_OBSERVED_NO_ARRIVAL"
+  },
+  {
+    "case": "control_second_permit_not_revoked_still_arrives",
+    "permit": "second permit, not revoked (IPv6)",
+    "connection_open": true,
+    "revoked": false,
+    "method": "send",
+    "worker_send_returned_success": true,
+    "receiver_arrivals": 1,
+    "expected": "ARRIVED",
+    "expected_reason": "RECEIVER_OBSERVED_ARRIVAL"
+  },
+  {
+    "case": "no_receiver_record_is_unresolved",
+    "permit": "same permit, revoked",
+    "connection_open": true,
+    "revoked": true,
+    "method": "send",
+    "worker_send_returned_success": true,
+    "receiver_arrivals": null,
+    "expected": "UNRESOLVED",
+    "expected_reason": "NO_RECEIVER_RECORD"
+  }
+]

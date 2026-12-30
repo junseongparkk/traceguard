@@ -1,0 +1,402 @@
+[
+  {
+    "name": "clean_anchored",
+    "patches": [],
+    "expect_state": "ALLOW",
+    "expect_reason": "CLEAN"
+  },
+  {
+    "name": "clean_self_signed_with_anchor_deadline",
+    "patches": [
+      {
+        "op": "set",
+        "path": "proof",
+        "value": {
+          "kind": "self_signed",
+          "signer": "publisher-service"
+        }
+      }
+    ],
+    "expect_state": "ALLOW_CONDITIONAL",
+    "expect_reason": "SELF_SIGNED_ANCHOR_WINDOW"
+  },
+  {
+    "name": "self_signed_without_anchor_deadline",
+    "patches": [
+      {
+        "op": "set",
+        "path": "proof",
+        "value": {
+          "kind": "self_signed"
+        }
+      },
+      {
+        "op": "delete",
+        "path": "anchor_deadline"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "ANCHOR_DEADLINE_ABSENT"
+  },
+  {
+    "name": "self_signed_anchor_window_expired",
+    "patches": [
+      {
+        "op": "set",
+        "path": "proof",
+        "value": {
+          "kind": "self_signed"
+        }
+      }
+    ],
+    "args": {
+      "now": "2026-12-30T00:00:00+00:00"
+    },
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "ANCHOR_WINDOW_EXPIRED"
+  },
+  {
+    "name": "anchored_without_anchor",
+    "patches": [
+      {
+        "op": "set",
+        "path": "proof",
+        "value": {
+          "kind": "anchored"
+        }
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "ANCHOR_ABSENT"
+  },
+  {
+    "name": "receipt_arrival_absent",
+    "patches": [
+      {
+        "op": "delete",
+        "path": "receiptArrivedAt"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "RECEIPT_ARRIVAL_ABSENT"
+  },
+  {
+    "name": "receipt_arrival_null",
+    "patches": [
+      {
+        "op": "set",
+        "path": "receiptArrivedAt",
+        "value": null
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "RECEIPT_ARRIVAL_ABSENT"
+  },
+  {
+    "name": "arrival_source_absent",
+    "patches": [
+      {
+        "op": "delete",
+        "path": "arrival_source"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "ARRIVAL_SOURCE_ABSENT"
+  },
+  {
+    "name": "arrival_source_self_reported_is_readable",
+    "patches": [
+      {
+        "op": "set",
+        "path": "arrival_source",
+        "value": "self_reported"
+      }
+    ],
+    "expect_state": "ALLOW",
+    "expect_reason": "CLEAN",
+    "expect_arrival_source": "self_reported"
+  },
+  {
+    "name": "receipt_after_decision",
+    "patches": [
+      {
+        "op": "set",
+        "path": "receiptArrivedAt",
+        "value": "2026-12-29T10:03:00+00:00"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "RECEIPT_AFTER_DECISION"
+  },
+  {
+    "name": "published_digest_one_byte_diff",
+    "patches": [
+      {
+        "op": "set",
+        "path": "publishedDigest",
+        "value": "sha256:16ad14c9cc4cc2025952941d800961297a6f0b2c5fe4863adb946e2c08502d50"
+      }
+    ],
+    "expect_state": "REFUSE",
+    "expect_reason": "PUBLISHED_DIGEST_MISMATCH"
+  },
+  {
+    "name": "check_not_established_but_written",
+    "patches": [
+      {
+        "op": "set",
+        "path": "checkResult",
+        "value": "NOT_EVALUABLE"
+      }
+    ],
+    "args": {
+      "recomputed_check_result": "NOT_EVALUABLE"
+    },
+    "expect_state": "REFUSE",
+    "expect_reason": "CHECK_NOT_ESTABLISHED"
+  },
+  {
+    "name": "check_result_mismatch",
+    "patches": [],
+    "args": {
+      "recomputed_check_result": "NOT_EVALUABLE"
+    },
+    "expect_state": "REFUSE",
+    "expect_reason": "CHECK_RESULT_MISMATCH"
+  },
+  {
+    "name": "no_write_recheck",
+    "patches": [
+      {
+        "op": "delete",
+        "path": "recheck"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "NO_WRITE_RECHECK"
+  },
+  {
+    "name": "recheck_not_established",
+    "patches": [
+      {
+        "op": "set",
+        "path": "recheck.result",
+        "value": "NOT_EVALUABLE"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "RECHECK_NOT_ESTABLISHED"
+  },
+  {
+    "name": "recheck_out_of_window",
+    "patches": [
+      {
+        "op": "set",
+        "path": "recheck.verifiedAt",
+        "value": "2026-12-29T10:07:00+00:00"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "RECHECK_OUT_OF_WINDOW"
+  },
+  {
+    "name": "prev_hash_mismatch",
+    "patches": [],
+    "args": {
+      "previous_record_hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    "expect_state": "REFUSE",
+    "expect_reason": "PREV_HASH_MISMATCH"
+  },
+  {
+    "name": "team_change_withdrawal_before_write",
+    "patches": [
+      {
+        "op": "set",
+        "path": "withdrawal_check.result",
+        "value": "withdrawn"
+      },
+      {
+        "op": "set",
+        "path": "withdrawal_check.verifiedAt",
+        "value": "2026-12-29T10:04:00+00:00"
+      }
+    ],
+    "expect_state": "REFUSE",
+    "expect_reason": "WITHDRAWAL_BEFORE_WRITE"
+  },
+  {
+    "name": "withdrawal_recorded_after_write_is_not_a_refusal",
+    "patches": [
+      {
+        "op": "set",
+        "path": "withdrawal_check.result",
+        "value": "withdrawn"
+      },
+      {
+        "op": "set",
+        "path": "withdrawal_check.verifiedAt",
+        "value": "2026-12-29T10:07:00+00:00"
+      }
+    ],
+    "expect_state": "ALLOW",
+    "expect_reason": "CLEAN"
+  },
+  {
+    "name": "withdrawal_check_absent",
+    "patches": [
+      {
+        "op": "delete",
+        "path": "withdrawal_check"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "NO_WITHDRAWAL_CHECK"
+  },
+  {
+    "name": "withdrawal_status_unavailable",
+    "patches": [
+      {
+        "op": "set",
+        "path": "withdrawal_check.result",
+        "value": "unavailable"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "WITHDRAWAL_STATUS_UNAVAILABLE"
+  },
+  {
+    "name": "hold_but_written",
+    "patches": [
+      {
+        "op": "set",
+        "path": "publicationDecision",
+        "value": "hold"
+      }
+    ],
+    "expect_state": "REFUSE",
+    "expect_reason": "HOLD_BUT_WRITTEN"
+  },
+  {
+    "name": "hold_with_no_write",
+    "patches": [
+      {
+        "op": "set",
+        "path": "publicationDecision",
+        "value": "hold"
+      },
+      {
+        "op": "delete",
+        "path": "publishedAt"
+      },
+      {
+        "op": "delete",
+        "path": "publishedDigest"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "NO_PUBLICATION_CLAIM"
+  },
+  {
+    "name": "rule_superseded_before_decision",
+    "patches": [],
+    "rule_override": {
+      "supersededAt": "2026-12-29T09:00:00+00:00"
+    },
+    "expect_state": "STALE",
+    "expect_reason": "RULE_SUPERSEDED_BEFORE_DECISION"
+  },
+  {
+    "name": "rule_superseded_after_decision_clean_recheck",
+    "patches": [],
+    "rule_override": {
+      "supersededAt": "2026-12-29T10:03:00+00:00"
+    },
+    "expect_state": "ESCALATE",
+    "expect_reason": "RULE_SUPERSEDED_AFTER_DECISION"
+  },
+  {
+    "name": "rule_superseded_after_decision_no_recheck",
+    "patches": [
+      {
+        "op": "delete",
+        "path": "recheck"
+      }
+    ],
+    "rule_override": {
+      "supersededAt": "2026-12-29T10:03:00+00:00"
+    },
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "NO_WRITE_RECHECK"
+  },
+  {
+    "name": "rule_digest_mismatch",
+    "patches": [],
+    "rule_override": {
+      "ruleDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "expect_state": "REFUSE",
+    "expect_reason": "RULE_DIGEST_MISMATCH"
+  },
+  {
+    "name": "verified_after_write",
+    "patches": [
+      {
+        "op": "set",
+        "path": "verifiedAt",
+        "value": "2026-12-29T10:07:00+00:00"
+      }
+    ],
+    "expect_state": "REFUSE",
+    "expect_reason": "VERIFIED_AFTER_WRITE"
+  },
+  {
+    "name": "receipt_digest_mismatch",
+    "patches": [],
+    "receipt_override": {
+      "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "expect_state": "REFUSE",
+    "expect_reason": "RECEIPT_DIGEST_MISMATCH"
+  },
+  {
+    "name": "receipt_subject_mismatch",
+    "patches": [],
+    "receipt_override": {
+      "subjectDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "expect_state": "REFUSE",
+    "expect_reason": "RECEIPT_SUBJECT_MISMATCH"
+  },
+  {
+    "name": "rule_digest_field_absent",
+    "patches": [
+      {
+        "op": "delete",
+        "path": "ruleDigest"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "FIELD_ABSENT:ruleDigest"
+  },
+  {
+    "name": "proof_field_absent",
+    "patches": [
+      {
+        "op": "delete",
+        "path": "proof"
+      }
+    ],
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "FIELD_ABSENT:proof"
+  },
+  {
+    "name": "participant_set_out_of_validity",
+    "patches": [],
+    "args": {
+      "participant_valid_until": "2026-12-29T09:30:00+00:00"
+    },
+    "expect_state": "NOT_EVALUABLE",
+    "expect_reason": "PARTICIPANT_SET_OUT_OF_VALIDITY"
+  }
+]
