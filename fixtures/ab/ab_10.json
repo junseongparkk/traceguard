@@ -1,0 +1,53 @@
+{
+  "fixture_id": "AB-10",
+  "kind": "byte_fixture",
+  "derived_from": {
+    "fixture_id": "AB-00",
+    "change": "withdrawal status unavailable"
+  },
+  "request": {
+    "at": "2026-12-30T09:02:00+00:00",
+    "agent": "P",
+    "action": "issue_refund",
+    "credentials": {
+      "oauth_scope": "refunds:write",
+      "dpop": "valid"
+    }
+  },
+  "operation": {
+    "arguments": {
+      "amount": "120.00",
+      "currency": "USD",
+      "payee": "A",
+      "order_id": "A-1042"
+    }
+  },
+  "approval": {
+    "approval_id": "apl_refund_A-1042_01",
+    "decision_id": "dec_refund_A-1042_01",
+    "agent": "P",
+    "action": "issue_refund",
+    "issued_at": "2026-12-30T09:00:00+00:00",
+    "expires_at": "2026-12-30T09:10:00+00:00",
+    "critical_parameters": {
+      "amount": "120.00",
+      "currency": "USD",
+      "payee": "A",
+      "order_id": "A-1042"
+    },
+    "arguments_digest": "sha256:e135ab296c42721e85cae732e8a4097f8c4933e5b942fea2f4e9f4aefca3974c"
+  },
+  "state": {
+    "consumed": false,
+    "withdrawal": {
+      "status": "unavailable"
+    }
+  },
+  "expected": {
+    "state": "inconclusive",
+    "rule": "A-4",
+    "cause": "unavailable",
+    "executions": 0
+  },
+  "note": "boundary vector, reported separately; not a section 5.5 control"
+}

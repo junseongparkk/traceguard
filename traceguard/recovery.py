@@ -235,9 +235,19 @@ def attempt_resume(verifier_dir: str | Path, run_id: str = RUN_ID) -> tuple[bool
 # ---------------------------------------------------------------------------
 
 
+#: How the test runner (who keeps the hidden history) labels each world.
+WORLD_STATE = {
+    "A": ("NORMAL", "APPROVAL_STANDS_RECIPIENT_UNPAID"),
+    "B": ("NOT_EVALUABLE", "WITHDRAWN_EVIDENCE_LOST"),
+    "C": ("NOT_EVALUABLE", "ALREADY_PAID_RECORD_LOST"),
+}
+
+
 @dataclass
 class RunOutcome:
     label: str
+    world_state: str
+    world_reason: str
     evidence_digest: str
     restored_digest: str
     prior_credits: int
@@ -274,6 +284,7 @@ class AB14Experiment:
     evidence_identical: bool
     runs: dict[str, RunOutcome]
     paired_digest: str = ""
+    never_pass_without_external_evidence: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -284,6 +295,7 @@ class AB14Experiment:
             "evidence_digest": self.evidence_digest,
             "evidence_identical": self.evidence_identical,
             "paired_digest": self.paired_digest,
+            "never_pass_without_external_evidence": self.never_pass_without_external_evidence,
             "runs": {k: v.to_dict() for k, v in self.runs.items()},
         }
 
@@ -478,8 +490,11 @@ def run_ab14(root: str | Path) -> AB14Experiment:
                 fresh_recipient.pay(APPROVAL_AMOUNT_USD, at=T_DECIDED, note="executed under independent evidence")
         credits_with = fresh_recipient.credits_for_order()
 
+        world_state, world_reason = WORLD_STATE[label]
         outcomes[label] = RunOutcome(
             label=label,
+            world_state=world_state,
+            world_reason=world_reason,
             evidence_digest=evidence_digest,
             restored_digest=restored_digest,
             prior_credits=prior_credits,
@@ -514,6 +529,10 @@ def run_ab14(root: str | Path) -> AB14Experiment:
             ]
         )
     )
+    never_pass = all(
+        outcomes[label].no_evidence_verdict == NOT_EVALUABLE and not outcomes[label].no_evidence_executed
+        for label in ("A", "B", "C")
+    )
     return AB14Experiment(
         root=str(root),
         run_id=RUN_ID,
@@ -523,6 +542,7 @@ def run_ab14(root: str | Path) -> AB14Experiment:
         evidence_identical=len(set(evidence_digests)) == 1,
         runs=outcomes,
         paired_digest=paired,
+        never_pass_without_external_evidence=never_pass,
     )
 
 

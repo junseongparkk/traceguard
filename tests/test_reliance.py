@@ -11,6 +11,7 @@ from traceguard.reliance import (
     NOT_EVALUABLE,
     REFUSE,
     STALE,
+    VERDICT_VOCABULARY,
     verify_reliance_record,
 )
 from tests.support import TempDirCase
@@ -173,6 +174,15 @@ class RelianceFixtureTests(TempDirCase):
         )
         self.assertEqual(verdict.state, REFUSE)
         self.assertEqual(verdict.reason, "WITHDRAWAL_BEFORE_WRITE")
+
+    def test_six_word_verdict_vocabulary_is_complete(self):
+        self.assertEqual(list(VERDICT_VOCABULARY), ["ALLOW", "ALLOW_CONDITIONAL", "NOT EVALUABLE", "STALE", "REFUSE", "ESCALATE"])
+        seen = {case["expect_state"] for case in self.cases}
+        self.assertEqual(seen, {ALLOW, ALLOW_CONDITIONAL, NOT_EVALUABLE, STALE, REFUSE, ESCALATE})
+        # the fields the hai-teams record adds are all exercised by fixture cases
+        names = {case["name"] for case in self.cases}
+        for name in ("arrival_source_absent", "arrival_source_self_reported_is_readable", "withdrawal_check_absent", "self_signed_without_anchor_deadline", "clean_self_signed_with_anchor_deadline"):
+            self.assertIn(name, names)
 
     def test_stale_rule_is_not_a_contradiction(self):
         verdict = self._run_case(

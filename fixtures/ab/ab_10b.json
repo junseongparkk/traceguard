@@ -1,0 +1,30 @@
+{
+  "fixture_id": "AB-10b",
+  "kind": "procedure_fixture",
+  "pattern": "stale-view unreached withdrawal, next to AB-10",
+  "derived_from": {
+    "fixture_id": "AB-00",
+    "change": "effective withdrawal never reached a reachable service that still reports valid"
+  },
+  "propagation_record": {
+    "withdrawal_effective_at": "2026-12-30T09:40:00+00:00",
+    "service_applied_sequence": null,
+    "service_applied_at": null,
+    "view_as_of": "2026-12-30T09:59:00+00:00",
+    "freshness_bound_s": 120,
+    "decided_at": "2026-12-30T10:00:00+00:00",
+    "reported_status": "valid",
+    "executed": true
+  },
+  "propagation_fields": [
+    "withdrawal_effective_at",
+    "service_applied_sequence",
+    "freshness_bound_s"
+  ],
+  "expected": {
+    "state": "inconclusive",
+    "rule": "A-4",
+    "cause": "coverage_unshown",
+    "executions": 1
+  }
+}

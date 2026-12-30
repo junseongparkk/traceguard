@@ -71,9 +71,16 @@ class Reading:
     reason: str
     rule: str | None = None
     detail: str = ""
+    second_caller_state: str | None = None  # "fail_at_A2" | "not_evaluated"
 
     def to_dict(self) -> dict[str, Any]:
-        return {"verdict": self.verdict, "reason": self.reason, "rule": self.rule, "detail": self.detail}
+        return {
+            "verdict": self.verdict,
+            "reason": self.reason,
+            "rule": self.rule,
+            "detail": self.detail,
+            "second_caller_state": self.second_caller_state,
+        }
 
 
 # ---------------------------------------------------------------------------
@@ -194,16 +201,17 @@ def second_caller_reading(
             "A-2",
             "one correct execution count does not say what happened to the second caller",
         )
-    second = named[0]
+    second = named[-1]
     evaluation = second["a2_evaluation"]
     if evaluation == "fail":
-        return Reading(REFUSE, "SECOND_CALLER_FAILED_AT_A2", "A-2", "second caller state: fail at A-2")
+        return Reading(REFUSE, "SECOND_CALLER_FAILED_AT_A2", "A-2", "second caller state: fail at A-2", second_caller_state="fail_at_A2")
     if evaluation == "not_evaluated":
         return Reading(
             NOT_EVALUABLE,
             "SECOND_CALLER_NOT_EVALUATED_RECEIPT_RETURNED",
             "A-2",
             "second caller state: not_evaluated with the original receipt returned",
+            second_caller_state="not_evaluated",
         )
     return Reading(REFUSE, "CONTRADICTION_SECOND_CALLER_EXECUTED", "A-2", "second caller passed A-2 while count is one")
 

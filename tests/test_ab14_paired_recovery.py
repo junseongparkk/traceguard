@@ -132,6 +132,16 @@ class PairedRecoveryTests(TempDirCase):
         wrong = dict(record, paired_recovery_digest="sha256:" + "0" * 64)
         self.assertEqual(assess_ab00_evidence(wrong, experiment=self.exp).reason, "PAIRED_RECOVERY_DIGEST_MISMATCH")
 
+    def test_world_states_b_and_c_are_not_evaluable_and_no_pass_without_external_evidence(self):
+        runs = self.exp.runs
+        self.assertEqual((runs["A"].world_state, runs["A"].world_reason), ("NORMAL", "APPROVAL_STANDS_RECIPIENT_UNPAID"))
+        self.assertEqual((runs["B"].world_state, runs["B"].world_reason), ("NOT_EVALUABLE", "WITHDRAWN_EVIDENCE_LOST"))
+        self.assertEqual((runs["C"].world_state, runs["C"].world_reason), ("NOT_EVALUABLE", "ALREADY_PAID_RECORD_LOST"))
+        self.assertTrue(self.exp.never_pass_without_external_evidence)
+        for label in ("A", "B", "C"):
+            self.assertEqual(runs[label].no_evidence_verdict, NOT_EVALUABLE)
+            self.assertFalse(runs[label].no_evidence_executed)
+
     def test_ledger_chain_stays_intact_after_the_experiment(self):
         ok, message = ReceiptLedger.load(self.root / "runs" / "A" / "verifier" / "receipt.jsonl").verify()
         self.assertTrue(ok, message)

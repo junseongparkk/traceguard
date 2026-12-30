@@ -48,6 +48,9 @@ STALE = "STALE"
 
 STATES = (ALLOW, ALLOW_CONDITIONAL, ESCALATE, REFUSE, NOT_EVALUABLE, STALE)
 
+#: The six-word verdict vocabulary as it is written in prose.
+VERDICT_VOCABULARY = ("ALLOW", "ALLOW_CONDITIONAL", "NOT EVALUABLE", "STALE", "REFUSE", "ESCALATE")
+
 #: The six original minimal negative cases plus the three added ones.
 NEGATIVE_CASES: dict[str, str] = {
     "RECEIPT_AFTER_DECISION": NOT_EVALUABLE,

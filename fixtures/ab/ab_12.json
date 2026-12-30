@@ -1,0 +1,38 @@
+{
+  "fixture_id": "AB-12",
+  "kind": "byte_fixture",
+  "derived_from": {
+    "fixture_id": "AB-00",
+    "change": "valid OAuth scope and DPoP proof, no approval object"
+  },
+  "request": {
+    "at": "2026-12-30T09:02:00+00:00",
+    "agent": "P",
+    "action": "issue_refund",
+    "credentials": {
+      "oauth_scope": "refunds:write",
+      "dpop": "valid"
+    }
+  },
+  "operation": {
+    "arguments": {
+      "amount": "120.00",
+      "currency": "USD",
+      "payee": "A",
+      "order_id": "A-1042"
+    }
+  },
+  "approval": null,
+  "state": {
+    "consumed": false,
+    "withdrawal": {
+      "status": "available",
+      "withdrawn": false
+    }
+  },
+  "expected": {
+    "state": "fail",
+    "rule": "A-6",
+    "executions": 0
+  }
+}
