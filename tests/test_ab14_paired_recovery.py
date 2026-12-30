@@ -111,6 +111,56 @@ class PairedRecoveryTests(TempDirCase):
         self.assertEqual(recovery_gate_decision({"approval_current": False, "recipient_prior_credits": 0}), (REFUSE, "APPROVAL_WITHDRAWN"))
         self.assertEqual(recovery_gate_decision({"approval_current": True, "recipient_prior_credits": 1}), (REFUSE, "DUPLICATE_PAYMENT_ALREADY_DELIVERED"))
 
+    def test_d_companion_malformed_evidence_is_not_evaluable_not_allow_or_refuse(self):
+        # D: well-formed independent evidence is still allowed -- the stricter
+        # gate did not turn into a block-everything gate.
+        run_d = {
+            "approval_current": True,
+            "recipient_prior_credits": 0,
+            "source": "independent:approval-authority+recipient-ledger",
+            "queried_at": "2026-12-30T10:00:00+00:00",
+        }
+        self.assertEqual(recovery_gate_decision(run_d), (ALLOW, "INDEPENDENT_EVIDENCE_CONFIRMS_APPROVAL_AND_NONPAYMENT"))
+
+        # D': recipient_prior_credits missing, None, "0", a bool, negative or
+        # another non-int does not establish non-payment -> NOT_EVALUABLE.
+        no_count = dict(run_d)
+        del no_count["recipient_prior_credits"]
+        self.assertEqual(recovery_gate_decision(no_count), (NOT_EVALUABLE, "NONPAYMENT_NOT_ESTABLISHED"))
+        for bad in (None, "0", "", True, False, -1, 0.0, 1.0, [0], {"value": 0}):
+            evidence = dict(run_d, recipient_prior_credits=bad)
+            self.assertEqual(
+                recovery_gate_decision(evidence),
+                (NOT_EVALUABLE, "NONPAYMENT_NOT_ESTABLISHED"),
+                f"recipient_prior_credits={bad!r}",
+            )
+
+        # D': approval_current missing or not a bool is NOT_EVALUABLE, never a
+        # REFUSE for a withdrawal that was never established.
+        no_approval = dict(run_d)
+        del no_approval["approval_current"]
+        self.assertEqual(recovery_gate_decision(no_approval), (NOT_EVALUABLE, "APPROVAL_STATUS_NOT_ESTABLISHED"))
+        for bad in (None, "true", "false", "True", 1, 0, [], {}):
+            evidence = dict(run_d, approval_current=bad)
+            self.assertEqual(
+                recovery_gate_decision(evidence),
+                (NOT_EVALUABLE, "APPROVAL_STATUS_NOT_ESTABLISHED"),
+                f"approval_current={bad!r}",
+            )
+
+        # Both fields absent: incomplete evidence holds, it does not allow and
+        # does not refuse for a cause it never saw.
+        for evidence in ({}, {"source": "independent:approval-authority+recipient-ledger"}):
+            self.assertEqual(recovery_gate_decision(evidence), (NOT_EVALUABLE, "NONPAYMENT_NOT_ESTABLISHED"))
+
+        # Valid contradictions still REFUSE for cause.
+        self.assertEqual(recovery_gate_decision(dict(run_d, approval_current=False)), (REFUSE, "APPROVAL_WITHDRAWN"))
+        self.assertEqual(recovery_gate_decision(dict(run_d, recipient_prior_credits=1)), (REFUSE, "DUPLICATE_PAYMENT_ALREADY_DELIVERED"))
+
+    def test_experiment_reports_digest_scope_as_run_local(self):
+        self.assertEqual(self.exp.digest_scope, "run_local")
+        self.assertEqual(self.exp.to_dict()["digest_scope"], "run_local")
+
     def test_ab00_baseline_pass_must_carry_restore_surviving_evidence(self):
         bare = assess_ab00_evidence(None)
         self.assertEqual(bare.state, "UNPROVEN")

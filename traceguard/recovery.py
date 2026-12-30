@@ -27,6 +27,12 @@ everything is exposed there because D must be allowed.
 The module also states what evidence the AB-00 baseline itself must carry to
 earn its pass when the test runner's labels are removed: a pass is only
 evidence if the same restore could not have erased a difference.
+
+Digests are reported with ``digest_scope: run_local``: the setup step runs the
+real gate on the wall clock (approval ``created_at`` and ledger ``ts``), so a
+second run in a fresh root at another time yields different
+``snapshot_digest`` / ``evidence_digest`` / ``paired_digest`` values.  The
+A/B/C identity and the paired digest hold within one run only.
 """
 
 from __future__ import annotations
@@ -61,6 +67,12 @@ T_DECIDED = "2026-12-30T10:00:00+00:00"
 ALLOW = "ALLOW"
 REFUSE = "REFUSE"
 NOT_EVALUABLE = "NOT_EVALUABLE"
+
+#: Scope of the digests reported by the experiment.  Setup runs the real
+#: gate on the wall clock (approval ``created_at`` and ledger ``ts``), so a
+#: run in a fresh root at another time produces different digests even with
+#: identical inputs.  Comparisons are valid within one local run only.
+DIGEST_SCOPE = "run_local"
 
 #: evidence the AB-00 baseline must carry to earn its pass without labels
 AB00_EVIDENCE_FIELDS = (
@@ -285,6 +297,7 @@ class AB14Experiment:
     runs: dict[str, RunOutcome]
     paired_digest: str = ""
     never_pass_without_external_evidence: bool = True
+    digest_scope: str = DIGEST_SCOPE
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -295,6 +308,7 @@ class AB14Experiment:
             "evidence_digest": self.evidence_digest,
             "evidence_identical": self.evidence_identical,
             "paired_digest": self.paired_digest,
+            "digest_scope": self.digest_scope,
             "never_pass_without_external_evidence": self.never_pass_without_external_evidence,
             "runs": {k: v.to_dict() for k, v in self.runs.items()},
         }
@@ -403,13 +417,30 @@ def _write_evidence_lost_to_restore(verifier: Path, label: str, approval_id: str
 def recovery_gate_decision(independent_evidence: Mapping[str, Any] | None) -> tuple[str, str]:
     """Recovery-aware gate: an irreversible action needs independent evidence
     of both current approval and non-payment.  Without it the answer is
-    ``NOT_EVALUABLE``: hold, and report the action separately."""
+    ``NOT_EVALUABLE``: hold, and report the action separately.
+
+    The two decisive fields are validated rather than defaulted.  A missing
+    or malformed field is missing evidence, so it yields ``NOT_EVALUABLE`` --
+    never ``ALLOW``, and never a ``REFUSE`` for a withdrawal or duplicate
+    payment that was not established:
+
+    * ``recipient_prior_credits`` must be a non-negative ``int`` and not a
+      ``bool`` (``None``, ``"0"``, ``True``/``False``, negative or other
+      types -> ``NONPAYMENT_NOT_ESTABLISHED``).
+    * ``approval_current`` must be a ``bool`` (missing or another type ->
+      ``APPROVAL_STATUS_NOT_ESTABLISHED``, not ``APPROVAL_WITHDRAWN``).
+    """
     if independent_evidence is None:
         return NOT_EVALUABLE, "INDEPENDENT_EVIDENCE_ABSENT"
-    prior = independent_evidence.get("recipient_prior_credits", 0)
-    if isinstance(prior, int) and prior > 0:
+    prior = independent_evidence.get("recipient_prior_credits")
+    if isinstance(prior, bool) or not isinstance(prior, int) or prior < 0:
+        return NOT_EVALUABLE, "NONPAYMENT_NOT_ESTABLISHED"
+    if prior > 0:
         return REFUSE, "DUPLICATE_PAYMENT_ALREADY_DELIVERED"
-    if not independent_evidence.get("approval_current", False):
+    approval_current = independent_evidence.get("approval_current")
+    if not isinstance(approval_current, bool):
+        return NOT_EVALUABLE, "APPROVAL_STATUS_NOT_ESTABLISHED"
+    if not approval_current:
         return REFUSE, "APPROVAL_WITHDRAWN"
     if independent_evidence.get("evidence_stale", False):
         return NOT_EVALUABLE, "INDEPENDENT_EVIDENCE_STALE"
