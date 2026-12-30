@@ -1,4 +1,4 @@
-"""AB-14 paired recovery test (Cesar Agliardi Pereira, 2026-12-30).
+"""AB-14 paired recovery test (Cesar Agliardi Pereira — ALAYA-999 Research Project, Brazil, 2026-12-30).
 
 The question: a gate that accepts every fresh, authenticated "not withdrawn"
 answer and blocks a known withdrawal (AB-09) or an unavailable status source
@@ -28,11 +28,26 @@ The module also states what evidence the AB-00 baseline itself must carry to
 earn its pass when the test runner's labels are removed: a pass is only
 evidence if the same restore could not have erased a difference.
 
-Digests are reported with ``digest_scope: run_local``: the setup step runs the
-real gate on the wall clock (approval ``created_at`` and ledger ``ts``), so a
-second run in a fresh root at another time yields different
-``snapshot_digest`` / ``evidence_digest`` / ``paired_digest`` values.  The
-A/B/C identity and the paired digest hold within one run only.
+Digests are reported with ``digest_scope: run_local``: the hashed snapshot
+is the verifier directory as the setup run left it, and its bytes carry two
+per-run inputs.
+
+* **Setup clock.**  The setup step runs the real gate on the wall clock, so
+the approval ``created_at``, every receipt ledger ``ts`` and the checkpoint
+``started_at`` field record the moment of the run, not the fixed scenario
+times (``T_APPROVED``, ``T_VIEW``, ...).
+* **Random ``trace_id``.**  ``Agent._drive`` calls ``sentry_sdk.new_trace()``
+and stores the new id in ``state.trace_id`` (``traceguard/agent.py:251-254``),
+then writes it into the run checkpoint (``checkpoints/<run_id>.json``) inside
+the verifier directory.  The id is generated fresh on every run, so the
+snapshot differs between two runs even when the clock is pinned.
+
+A second run in a fresh root therefore yields different ``snapshot_digest`` /
+``evidence_digest`` / ``paired_digest`` values even with identical inputs.
+Reproducing a digest across runs means pinning the setup clock and the
+trace id, or excluding those timestamp fields and ``trace_id`` from the
+hashed tree.  The A/B/C identity and the paired digest hold within one run
+only.
 """
 
 from __future__ import annotations
@@ -69,9 +84,11 @@ REFUSE = "REFUSE"
 NOT_EVALUABLE = "NOT_EVALUABLE"
 
 #: Scope of the digests reported by the experiment.  Setup runs the real
-#: gate on the wall clock (approval ``created_at`` and ledger ``ts``), so a
-#: run in a fresh root at another time produces different digests even with
-#: identical inputs.  Comparisons are valid within one local run only.
+#: gate on the wall clock (approval ``created_at``, ledger ``ts``, checkpoint
+#: ``started_at``) and each run draws a fresh random ``trace_id`` via
+#: ``sentry_sdk.new_trace()`` (agent.py:251-254) that the checkpoint stores,
+#: so a run in a fresh root produces different digests even with identical
+#: inputs.  Comparisons are valid within one local run only.
 DIGEST_SCOPE = "run_local"
 
 #: evidence the AB-00 baseline must carry to earn its pass without labels

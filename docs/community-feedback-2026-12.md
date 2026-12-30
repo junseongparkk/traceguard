@@ -20,12 +20,21 @@ fixtures.
 ## AB-14 digest scope and evidence validation (30 Dec 2026)
 
 - **`digest_scope: run_local`** — `AB14Experiment` reports `digest_scope`
-  (`"run_local"`, `DIGEST_SCOPE`) in `to_dict()`.  Setup runs the real gate
-  on the wall clock (approval `created_at` and receipt ledger `ts`), so a
-  second run in a fresh root at another time yields different
-  `snapshot_digest` / `evidence_digest` / `paired_digest` values even with
-  identical inputs.  The A/B/C evidence identity and `paired_digest` are
-  valid within one run only.
+  (`"run_local"`, `DIGEST_SCOPE`) in `to_dict()`.  The hashed snapshot is the
+  verifier directory as setup left it, and two per-run inputs reach its
+  bytes: (1) the **setup clock** — the approval `created_at`, every receipt
+  ledger `ts` and the checkpoint `started_at` record the wall-clock moment
+  of the run instead of the fixed scenario times; (2) a **random `trace_id`**
+  — `Agent._drive` calls `sentry_sdk.new_trace()` and stores the id in
+  `state.trace_id` (`traceguard/agent.py:251-254`), and the checkpoint
+  `checkpoints/<run_id>.json` inside the verifier directory stores it, so
+  the snapshot differs between runs even with the clock pinned.  A second
+  run in a fresh root therefore yields different `snapshot_digest` /
+  `evidence_digest` / `paired_digest` values even with identical inputs;
+  reproducing a digest across runs requires pinning the setup clock and the
+  `trace_id` (or excluding those timestamp fields and `trace_id` from the
+  hashed tree).  The A/B/C evidence identity and `paired_digest` are valid
+  within one run only.
 - **Recovery gate field validation** (Roel Schuurkes's AB-14 finding,
   `traceguard/recovery.py` `recovery_gate_decision`) — the two decisive
   fields are required and type-checked, not defaulted:
