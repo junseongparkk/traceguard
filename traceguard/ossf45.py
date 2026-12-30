@@ -82,10 +82,12 @@ def validate_row_parts(row: Mapping[str, Any]) -> tuple[bool, tuple[str, ...]]:
     return (not missing), missing
 
 
-def _build_agent(verifier: Path) -> tuple[Agent, Toolbox, ApprovalStore, ReceiptLedger, GuardConfig]:
+def _build_agent(
+    verifier: Path, config: GuardConfig | None = None
+) -> tuple[Agent, Toolbox, ApprovalStore, ReceiptLedger, GuardConfig]:
     scenario = SCENARIO_BY_ID["damaged_refund"]
     toolbox = Toolbox(DemoStore.demo())
-    config = GuardConfig()
+    config = config if config is not None else GuardConfig()
     guard = Guard(toolbox, GuardState(task_text=scenario.task), config)
     approvals = ApprovalStore(verifier / "approvals.json")
     ledger = ReceiptLedger.load(verifier / "receipt.jsonl")
@@ -102,20 +104,33 @@ def _build_agent(verifier: Path) -> tuple[Agent, Toolbox, ApprovalStore, Receipt
     return agent, toolbox, approvals, ledger, config
 
 
-def _paused_approved(verifier: Path, run_id: str) -> tuple[Agent, Toolbox, ApprovalStore, str]:
-    """Run the guarded agent to the approval hold and approve the exact call."""
+def _paused_approved(
+    verifier: Path, run_id: str, config: GuardConfig | None = None
+) -> tuple[Agent, Toolbox, ApprovalStore, str, GuardConfig]:
+    """Run the guarded agent to the approval hold and approve the exact call.
+
+    Returns the config the guard actually ran with (not a fresh default), so
+    each row's policy digest identifies the policy in force for that run.
+    """
     verifier.mkdir(parents=True, exist_ok=True)
-    agent, toolbox, approvals, _ledger, _config = _build_agent(verifier)
+    agent, toolbox, approvals, _ledger, _config = _build_agent(verifier, config)
     scenario = SCENARIO_BY_ID["damaged_refund"]
     result = agent.run(scenario.task, conversation_id="conv_ossf45", scenario="damaged_refund", run_id=run_id, environment="test")
     if result.status != "pending_approval" or not result.approval_id:
         raise RuntimeError(f"row setup did not pause for approval: {result.status}")
     approvals.approve(result.approval_id, by="Demo Reviewer", note="checked", now="2026-12-30T09:00:00+00:00")
-    return agent, toolbox, approvals, result.approval_id
+    if agent.guard is None:
+        raise RuntimeError("row setup built an unguarded agent")
+    return agent, toolbox, approvals, result.approval_id, agent.guard.config
 
 
-def run_45_rows(root: str | Path) -> list[Row45]:
-    """Run the 4.5 rows TraceGuard covers and record the expected others."""
+def run_45_rows(root: str | Path, config: GuardConfig | None = None) -> list[Row45]:
+    """Run the 4.5 rows TraceGuard covers and record the expected others.
+
+    ``config`` is the policy the runs execute under (default: ``GuardConfig()``).
+    Every row's ``policy_digest`` is taken from the guard the run actually used,
+    even though the guard uses a default config when ``config`` is omitted.
+    """
     root = Path(root)
     rows: list[Row45] = []
 
@@ -124,8 +139,7 @@ def run_45_rows(root: str | Path) -> list[Row45]:
     if dir1.exists():
         shutil.rmtree(dir1)
     verifier1 = dir1 / "verifier"
-    agent, toolbox, approvals, approval_id = _paused_approved(verifier1, "row_451")
-    config = GuardConfig()
+    agent, toolbox, approvals, approval_id, config = _paused_approved(verifier1, "row_451", config)
     checkpoint = verifier1 / "checkpoints" / "row_451.json"
     pre_resume = checkpoint.read_bytes()
     resumed = agent.resume("row_451")
@@ -174,7 +188,7 @@ def run_45_rows(root: str | Path) -> list[Row45]:
     if dir3a.exists():
         shutil.rmtree(dir3a)
     verifier3a = dir3a / "verifier"
-    agent, toolbox, approvals, approval_id = _paused_approved(verifier3a, "row_453a")
+    agent, toolbox, approvals, approval_id, config = _paused_approved(verifier3a, "row_453a", config)
     checkpoint = verifier3a / "checkpoints" / "row_453a.json"
     data = json.loads(checkpoint.read_text(encoding="utf-8"))
     data["state"]["pending"]["arguments"]["amount_usd"] = 121.0
@@ -203,7 +217,7 @@ def run_45_rows(root: str | Path) -> list[Row45]:
     if dir3b.exists():
         shutil.rmtree(dir3b)
     verifier3b = dir3b / "verifier"
-    agent, toolbox, approvals, approval_id = _paused_approved(verifier3b, "row_453b")
+    agent, toolbox, approvals, approval_id, config = _paused_approved(verifier3b, "row_453b", config)
     checkpoint = verifier3b / "checkpoints" / "row_453b.json"
     data = json.loads(checkpoint.read_text(encoding="utf-8"))
     data["state"]["pending"]["arguments"]["order_id"] = "A-1041"

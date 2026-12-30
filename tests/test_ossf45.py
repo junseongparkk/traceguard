@@ -67,6 +67,25 @@ class Ossf45RowTests(TempDirCase):
         self.assertTrue(digest.startswith("sha256:"))
 
 
+class NonDefaultGuardConfigDigestTests(TempDirCase):
+    def test_rows_report_the_digest_of_the_non_default_config_the_guard_ran_with(self):
+        custom = GuardConfig(refund_hold_threshold_usd=49.0, consecutive_denies_limit=4)
+        rows = {row.row_id: row for row in run_45_rows(self.tmp / "ossf45_nondefault", config=custom)}
+        default_digest = policy_digest(GuardConfig())
+        actual_digest = policy_digest(custom)
+        self.assertNotEqual(actual_digest, default_digest)
+        self.assertEqual(
+            set(rows),
+            {"4.5.1", "4.5.2", "4.5.3a", "4.5.3b", "4.5.4", "4.5.5", "4.5.5b"},
+        )
+        for row_id, row in rows.items():
+            self.assertEqual(row.policy_digest, actual_digest, row_id)
+            self.assertNotEqual(row.policy_digest, default_digest, row_id)
+        self.assertEqual(rows["4.5.1"].observed_decision, "allow")
+        for row_id in ("4.5.2", "4.5.3a", "4.5.3b"):
+            self.assertEqual(rows[row_id].observed_decision, "block", row_id)
+
+
 class ReceiverSideDeliveryTests(TempDirCase):
     def setUp(self):
         super().setUp()
