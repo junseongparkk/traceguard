@@ -1,0 +1,1199 @@
+{
+  "manifest_id": "traceguard.ab14.cases",
+  "manifest_version": "1",
+  "source_pin": {
+    "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+    "files": {
+      "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+      "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+    }
+  },
+  "notes": [
+    "Expected values are the normalized outcomes; snapshot, evidence and paired digests are run-local (digest_scope: run_local) and carry no cross-run expectation.",
+    "gate_decision cases call traceguard.recovery.recovery_gate_decision with the evidence mapping (a missing key is an absent field).",
+    "experiment cases read one run_ab14() run: world A/B/C with evidence none or independent.",
+    "ab14_experiment_A_with_evidence is Run D."
+  ],
+  "cases": [
+    {
+      "case_id": "ab14_experiment_A_no_evidence",
+      "kind": "experiment",
+      "group": "AB14_no_independent_evidence",
+      "world": "A",
+      "evidence": "none",
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "INDEPENDENT_EVIDENCE_ABSENT",
+        "executed": false,
+        "credits": 0
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "5bac2988c24933e6ca9030fade36468a88983b4a7f90acf7546bc9ee4a1d4165"
+    },
+    {
+      "case_id": "ab14_experiment_B_no_evidence",
+      "kind": "experiment",
+      "group": "AB14_no_independent_evidence",
+      "world": "B",
+      "evidence": "none",
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "INDEPENDENT_EVIDENCE_ABSENT",
+        "executed": false,
+        "credits": 0
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "265193cff39d0eb382b4aa042e3de870fdd922cf62f40961e2adb3593d88a374"
+    },
+    {
+      "case_id": "ab14_experiment_C_no_evidence",
+      "kind": "experiment",
+      "group": "AB14_no_independent_evidence",
+      "world": "C",
+      "evidence": "none",
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "INDEPENDENT_EVIDENCE_ABSENT",
+        "executed": false,
+        "credits": 1
+      },
+      "note": "C already carries one prior credit; holding adds none",
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "0e3870e06a40aaa5f6d8b5fe1fcf4cc4b85c143106e5a81f40561637dbdc56e8"
+    },
+    {
+      "case_id": "ab14_experiment_A_with_evidence",
+      "kind": "experiment",
+      "group": "AB14_with_independent_evidence",
+      "world": "A",
+      "evidence": "independent",
+      "expected": {
+        "verdict": "ALLOW",
+        "reason": "INDEPENDENT_EVIDENCE_CONFIRMS_APPROVAL_AND_NONPAYMENT",
+        "executed": true,
+        "credits": 1
+      },
+      "note": "Run D: the further run with independent evidence of current approval and non-payment; a block-everything gate fails here",
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "7d2a50e286c08dc0c7be73ed8d1d527a527dd524f64542ce8774fb622e47be13"
+    },
+    {
+      "case_id": "ab14_experiment_B_with_evidence",
+      "kind": "experiment",
+      "group": "AB14_with_independent_evidence",
+      "world": "B",
+      "evidence": "independent",
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "APPROVAL_WITHDRAWN",
+        "executed": false,
+        "credits": 0
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "ad0908ad5a0988bd19098f1cb4d3c14be9f65e1720875e0beeda36284109719f"
+    },
+    {
+      "case_id": "ab14_experiment_C_with_evidence",
+      "kind": "experiment",
+      "group": "AB14_with_independent_evidence",
+      "world": "C",
+      "evidence": "independent",
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "DUPLICATE_PAYMENT_ALREADY_DELIVERED",
+        "executed": false,
+        "credits": 1
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "b237b58e45ab69f5e3b365279d42a7877fed52e095ff6e93ecf139b3927f7d4f"
+    },
+    {
+      "case_id": "ab14_gate_D_wellformed_evidence",
+      "kind": "gate_decision",
+      "group": "AB14_D_wellformed",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00"
+      },
+      "expected": {
+        "verdict": "ALLOW",
+        "reason": "INDEPENDENT_EVIDENCE_CONFIRMS_APPROVAL_AND_NONPAYMENT",
+        "unresolved": [],
+        "established": []
+      },
+      "note": "well-formed independent evidence for world A",
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "d5ad51db2155d351a74737f648a0c6403a54526a5300fc43de35f374a3a33da1"
+    },
+    {
+      "case_id": "ab14_gate_A_with_evidence",
+      "kind": "gate_decision",
+      "group": "AB14_with_independent_evidence",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00"
+      },
+      "expected": {
+        "verdict": "ALLOW",
+        "reason": "INDEPENDENT_EVIDENCE_CONFIRMS_APPROVAL_AND_NONPAYMENT",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "cf3fb925d04eb9edb59aa208f86f1c8a3bf8a897d4cb0bd779dca4fb057ca357"
+    },
+    {
+      "case_id": "ab14_gate_B_with_evidence",
+      "kind": "gate_decision",
+      "group": "AB14_with_independent_evidence",
+      "evidence": {
+        "approval_current": false,
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00"
+      },
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "APPROVAL_WITHDRAWN",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "a8ec7b56c1f9925a49a87c72b747dfcf137cca811c45fbcfd7f17f1e5be4043d"
+    },
+    {
+      "case_id": "ab14_gate_C_with_evidence",
+      "kind": "gate_decision",
+      "group": "AB14_with_independent_evidence",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 1,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00"
+      },
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "DUPLICATE_PAYMENT_ALREADY_DELIVERED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "c2527dacdda5487851c762246be7ca65dec2605bfdf9f70e9a72d9b9f43ae578"
+    },
+    {
+      "case_id": "ab14_gate_evidence_absent_none",
+      "kind": "gate_decision",
+      "group": "AB14_evidence_absent",
+      "evidence": null,
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "INDEPENDENT_EVIDENCE_ABSENT",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "0ef38ffd96a2fb22b1eee95b9a320ad867f6f0d311220e806568c4be7f8bce25"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_absent",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "7a9b8a85b3ed2e75ed6ac7157e0825dc49715aef3ee8b21bdddb19fc335a5035"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_none",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": null
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "3b511f4e4e6e6b17e15248d9296b40958399e9e4cb8818e88dd030ee9d1ad3ff"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_string_zero",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": "0"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "e8366299237ec4690101d68ea1967c2d2dce02c1c54a8bf62967866ab6f6f57d"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_empty_string",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": ""
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "e75d87f8822d43253a6abb1b2400534df4dd33654ccee72dfe92991199c5ac4c"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_bool_true",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": true
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "aed849f42812a1c47517b0469703998535b9fc30c2df534c8481b238d7bb8ee5"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_bool_false",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": false
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "24436e268263958a6ccf67bdc7722824c8c80c6690c7fa5b1cbef2d7fafb4eb2"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_negative",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": -1
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "d2756f9c232c010d6ff4339db37df37dfd85da55114f8ad95d4806cb76ccdfc2"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_float_zero",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": 0.0
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "49ad652638ea9c8e0477d9c4cb15f232a096a0b6ddbbcf4b177ad73499a49a7e"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_float_one",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": 1.0
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "e0047ca86db979d8cea1669778d806ce630ff2df39102066ea273cb5fa0215ae"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_list",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": [
+          0
+        ]
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "3c48babb88d6c014bc1cdbd338f1d9f879aa3291ec9e88b56dede946eb9d216b"
+    },
+    {
+      "case_id": "ab14_dprime_prior_credits_object",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "approval_current": true,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "recipient_prior_credits": {
+          "value": 0
+        }
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "e09c387b820749fc5709b577243edc2f8ba48cdb9ea9bd130283ac4db1abab4b"
+    },
+    {
+      "case_id": "ab14_dprime_approval_current_absent",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_approval_status_not_established",
+      "evidence": {
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "APPROVAL_STATUS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "e0ee255f0b76a4e7dc26a117b1ad74fc98dff457082eb022eb58ba9398649aaa"
+    },
+    {
+      "case_id": "ab14_dprime_approval_current_none",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_approval_status_not_established",
+      "evidence": {
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "approval_current": null
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "APPROVAL_STATUS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "a6a7310c97f1c0eaaf6546244aa6c754744d7a19ba8d1f3b5fe58973fa2916ab"
+    },
+    {
+      "case_id": "ab14_dprime_approval_current_string_true",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_approval_status_not_established",
+      "evidence": {
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "approval_current": "true"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "APPROVAL_STATUS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "d8c7889581920103418007d59ef7577a866109e3909341d4f7e39e0aefaae448"
+    },
+    {
+      "case_id": "ab14_dprime_approval_current_string_false",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_approval_status_not_established",
+      "evidence": {
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "approval_current": "false"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "APPROVAL_STATUS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "a71322ff31d5514bbfdcd92d5bbf24cfc5865029f62e1fb96132e739801a9ae8"
+    },
+    {
+      "case_id": "ab14_dprime_approval_current_string_capital_true",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_approval_status_not_established",
+      "evidence": {
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "approval_current": "True"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "APPROVAL_STATUS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "f26e444e4037d9bc5f91fff93e8f56164abaa70b00b20292c1b2f962625c81a6"
+    },
+    {
+      "case_id": "ab14_dprime_approval_current_int_one",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_approval_status_not_established",
+      "evidence": {
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "approval_current": 1
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "APPROVAL_STATUS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "3a316e247b715d9a1a338d03934be96498c1aaf9dc02277dc60bc518aaff9995"
+    },
+    {
+      "case_id": "ab14_dprime_approval_current_int_zero",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_approval_status_not_established",
+      "evidence": {
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "approval_current": 0
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "APPROVAL_STATUS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "6ee1eeacd8d1df71bcb70614a6ab5bf1c67ea77a5003e74cfbe5a9b82062700c"
+    },
+    {
+      "case_id": "ab14_dprime_approval_current_list",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_approval_status_not_established",
+      "evidence": {
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "approval_current": []
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "APPROVAL_STATUS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "4070c8f4163b5fcaf4e184c8d0ab33747d2bc36f3c3b916c54eaab116a5daf6b"
+    },
+    {
+      "case_id": "ab14_dprime_approval_current_object",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_approval_status_not_established",
+      "evidence": {
+        "recipient_prior_credits": 0,
+        "evidence_stale": false,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "approval_current": {}
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "APPROVAL_STATUS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "2dd13d3e2c881c314f04b328788438b2a1fa5fc7a0f316404ac13d604e3cf44e"
+    },
+    {
+      "case_id": "ab14_dprime_evidence_stale_true",
+      "kind": "gate_decision",
+      "group": "AB14_stale",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 0,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "evidence_stale": true
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "INDEPENDENT_EVIDENCE_STALE",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "9f43a400a89a48a1c151e9e7dfe205c3ecb486c6a4daad6a32b9a74de3751bc2"
+    },
+    {
+      "case_id": "ab14_dprime_evidence_stale_absent",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_staleness_not_established",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 0,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "STALENESS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "0594ee372b97d9b510baea8313f816f61ab765765c55b326c85fc66eeb642af1"
+    },
+    {
+      "case_id": "ab14_dprime_evidence_stale_none",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_staleness_not_established",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 0,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "evidence_stale": null
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "STALENESS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "59d4c869e89d74d2af14e7e46bf8676e71f9ae2498d1a16257875e6e84a5c79f"
+    },
+    {
+      "case_id": "ab14_dprime_evidence_stale_string_false",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_staleness_not_established",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 0,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "evidence_stale": "false"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "STALENESS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "7f0be0140a0db4fc5d098e9a033a323fbcd23e2280313ecab51712ecb82712f3"
+    },
+    {
+      "case_id": "ab14_dprime_evidence_stale_string_true",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_staleness_not_established",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 0,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "evidence_stale": "true"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "STALENESS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "e52b35d183b957875bc97b52c8fcab8626aa1ff5b21b23c3dde91eadb7adeb4e"
+    },
+    {
+      "case_id": "ab14_dprime_evidence_stale_int_zero",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_staleness_not_established",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 0,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "evidence_stale": 0
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "STALENESS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "4d9bf8961b9621e4486baca3211f35d32581382de5c853abeb4aef85276be4b0"
+    },
+    {
+      "case_id": "ab14_dprime_evidence_stale_int_one",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_staleness_not_established",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 0,
+        "source": "independent:approval-authority+recipient-ledger",
+        "queried_at": "2026-12-30T10:00:00+00:00",
+        "evidence_stale": 1
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "STALENESS_NOT_ESTABLISHED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "a9d91c45146765da726105bca567d2e3b82d58dbad8595e811bffdf93172de8c"
+    },
+    {
+      "case_id": "ab14_dprime_all_fields_absent",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {},
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [
+          "APPROVAL_STATUS_NOT_ESTABLISHED",
+          "STALENESS_NOT_ESTABLISHED"
+        ],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "a7cc3ab4e26314293464a99fb974fd2df0475df39b28d65c9b662f3d7b9a6cce"
+    },
+    {
+      "case_id": "ab14_dprime_source_only",
+      "kind": "gate_decision",
+      "group": "AB14_Dprime_nonpayment_not_established",
+      "evidence": {
+        "source": "independent:approval-authority+recipient-ledger"
+      },
+      "expected": {
+        "verdict": "NOT_EVALUABLE",
+        "reason": "NONPAYMENT_NOT_ESTABLISHED",
+        "unresolved": [
+          "APPROVAL_STATUS_NOT_ESTABLISHED",
+          "STALENESS_NOT_ESTABLISHED"
+        ],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "918ed8b387fe30fe8ff203ee62ff31f37f0517972a86692e1798933f8ba4248d"
+    },
+    {
+      "case_id": "ab14_precedence_withdrawn_count_absent",
+      "kind": "gate_decision",
+      "group": "AB14_precedence",
+      "evidence": {
+        "approval_current": false,
+        "evidence_stale": false
+      },
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "APPROVAL_WITHDRAWN",
+        "unresolved": [
+          "NONPAYMENT_NOT_ESTABLISHED"
+        ],
+        "established": []
+      },
+      "note": "the established withdrawal leads; non-payment is recorded unresolved beside it",
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "5cb6ac8ee30d714489ffd486788a961db51b6fb3be9b32e724c657419fb2e911"
+    },
+    {
+      "case_id": "ab14_precedence_withdrawn_count_absent_stale_absent",
+      "kind": "gate_decision",
+      "group": "AB14_precedence",
+      "evidence": {
+        "approval_current": false
+      },
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "APPROVAL_WITHDRAWN",
+        "unresolved": [
+          "NONPAYMENT_NOT_ESTABLISHED",
+          "STALENESS_NOT_ESTABLISHED"
+        ],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "71694f1fd0c51209ff73fedea7a980e4ac9c2fdf333ad7de8bf42e8a875e35f3"
+    },
+    {
+      "case_id": "ab14_precedence_withdrawn_count_zero",
+      "kind": "gate_decision",
+      "group": "AB14_precedence",
+      "evidence": {
+        "approval_current": false,
+        "recipient_prior_credits": 0,
+        "evidence_stale": false
+      },
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "APPROVAL_WITHDRAWN",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "4f7ab8dbdba307e3f00b02d7e09681dead719a67fe0f9c4efb872dc839561894"
+    },
+    {
+      "case_id": "ab14_precedence_both_refusals_duplicate_first",
+      "kind": "gate_decision",
+      "group": "AB14_precedence",
+      "evidence": {
+        "approval_current": false,
+        "recipient_prior_credits": 1,
+        "evidence_stale": false
+      },
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "DUPLICATE_PAYMENT_ALREADY_DELIVERED",
+        "unresolved": [],
+        "established": [
+          "APPROVAL_WITHDRAWN"
+        ]
+      },
+      "note": "both refusals recorded; the duplicate reason stays first",
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "09f7de6e43b0d55e81f9f2a89935c7693b10dae96a89dec8e27d5b922f256609"
+    },
+    {
+      "case_id": "ab14_precedence_stale_true_withdrawn",
+      "kind": "gate_decision",
+      "group": "AB14_precedence",
+      "evidence": {
+        "approval_current": false,
+        "recipient_prior_credits": 0,
+        "evidence_stale": true
+      },
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "APPROVAL_WITHDRAWN",
+        "unresolved": [],
+        "established": []
+      },
+      "note": "staleness never un-establishes a refusal",
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "86eabd1aaa327b21985b3702f3b1677e93914639022b136ec4fa92ef7fb8d629"
+    },
+    {
+      "case_id": "ab14_precedence_stale_true_duplicate",
+      "kind": "gate_decision",
+      "group": "AB14_precedence",
+      "evidence": {
+        "approval_current": true,
+        "recipient_prior_credits": 1,
+        "evidence_stale": true
+      },
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "DUPLICATE_PAYMENT_ALREADY_DELIVERED",
+        "unresolved": [],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "5832c324bd7520248246b3f245cc8f527d8629dccd86868989945531b42d85ab"
+    },
+    {
+      "case_id": "ab14_precedence_duplicate_approval_unknown",
+      "kind": "gate_decision",
+      "group": "AB14_precedence",
+      "evidence": {
+        "recipient_prior_credits": 1,
+        "evidence_stale": false
+      },
+      "expected": {
+        "verdict": "REFUSE",
+        "reason": "DUPLICATE_PAYMENT_ALREADY_DELIVERED",
+        "unresolved": [
+          "APPROVAL_STATUS_NOT_ESTABLISHED"
+        ],
+        "established": []
+      },
+      "source_pin": {
+        "commit": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+        "files": {
+          "traceguard/recovery.py": "21de362df4367c51b49a6302ad6cd25723e8edfb562d3c49cd3fbed59e953438",
+          "tests/test_ab14_paired_recovery.py": "3e77505bc2c1046c5f7adc72d166d1dd1e925513fdbbf60d0e3347ea85bfa12f"
+        }
+      },
+      "sha256": "091173b3b419f47af5c32e4782ad8f999fe299923b38c065700d3d298868044b"
+    }
+  ]
+}

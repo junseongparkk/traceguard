@@ -8,8 +8,11 @@ from traceguard.recovery import (
     ALLOW,
     NOT_EVALUABLE,
     REFUSE,
+    RecipientLedger,
+    WithdrawalRegistry,
     assess_ab00_evidence,
     dir_digest,
+    independent_evidence_for,
     recovery_gate_decision,
     run_ab14,
 )
@@ -100,6 +103,7 @@ class PairedRecoveryTests(TempDirCase):
         run_d_evidence = {
             "approval_current": True,
             "recipient_prior_credits": 0,
+            "evidence_stale": False,
             "source": "independent:approval-authority+recipient-ledger",
         }
         self.assertEqual(recovery_gate_decision(run_d_evidence), (ALLOW, "INDEPENDENT_EVIDENCE_CONFIRMS_APPROVAL_AND_NONPAYMENT"))
@@ -117,6 +121,7 @@ class PairedRecoveryTests(TempDirCase):
         run_d = {
             "approval_current": True,
             "recipient_prior_credits": 0,
+            "evidence_stale": False,
             "source": "independent:approval-authority+recipient-ledger",
             "queried_at": "2026-12-30T10:00:00+00:00",
         }
@@ -156,6 +161,153 @@ class PairedRecoveryTests(TempDirCase):
         # Valid contradictions still REFUSE for cause.
         self.assertEqual(recovery_gate_decision(dict(run_d, approval_current=False)), (REFUSE, "APPROVAL_WITHDRAWN"))
         self.assertEqual(recovery_gate_decision(dict(run_d, recipient_prior_credits=1)), (REFUSE, "DUPLICATE_PAYMENT_ALREADY_DELIVERED"))
+
+    # ------------------------------------------------------------------
+    # Precedence and staleness validation (30-31 Dec 2026)
+    # ------------------------------------------------------------------
+
+    def test_withdrawn_approval_with_count_absent_refuses_and_names_nonpayment_unresolved(self):
+        decision = recovery_gate_decision({"approval_current": False, "evidence_stale": False})
+        self.assertEqual(decision, (REFUSE, "APPROVAL_WITHDRAWN"))
+        self.assertEqual(decision.verdict, REFUSE)
+        self.assertEqual(decision.reason, "APPROVAL_WITHDRAWN")
+        self.assertEqual(decision.unresolved, ("NONPAYMENT_NOT_ESTABLISHED",))
+        self.assertEqual(decision.established, ())
+
+    def test_withdrawn_approval_with_count_absent_and_stale_absent_records_both_unknowns(self):
+        decision = recovery_gate_decision({"approval_current": False})
+        self.assertEqual(decision, (REFUSE, "APPROVAL_WITHDRAWN"))
+        self.assertEqual(decision.unresolved, ("NONPAYMENT_NOT_ESTABLISHED", "STALENESS_NOT_ESTABLISHED"))
+
+    def test_both_refusals_record_both_and_the_duplicate_reason_stays_first(self):
+        decision = recovery_gate_decision({"approval_current": False, "recipient_prior_credits": 2, "evidence_stale": False})
+        self.assertEqual(decision, (REFUSE, "DUPLICATE_PAYMENT_ALREADY_DELIVERED"))
+        self.assertEqual(decision.established, ("APPROVAL_WITHDRAWN",))
+        self.assertEqual(decision.unresolved, ())
+
+    def test_staleness_never_softens_an_established_refusal(self):
+        for evidence in (
+            {"approval_current": False, "recipient_prior_credits": 0, "evidence_stale": True},
+            {"approval_current": False, "recipient_prior_credits": 0, "evidence_stale": "false"},
+            {"approval_current": False, "recipient_prior_credits": 0},
+        ):
+            with self.subTest(evidence=evidence):
+                self.assertEqual(recovery_gate_decision(evidence), (REFUSE, "APPROVAL_WITHDRAWN"))
+        for evidence in (
+            {"approval_current": True, "recipient_prior_credits": 1, "evidence_stale": True},
+            {"approval_current": True, "recipient_prior_credits": 1, "evidence_stale": "fresh"},
+        ):
+            with self.subTest(evidence=evidence):
+                self.assertEqual(recovery_gate_decision(evidence), (REFUSE, "DUPLICATE_PAYMENT_ALREADY_DELIVERED"))
+
+    def test_evidence_stale_is_a_required_bool(self):
+        # False is the only value that lets the gate reach ALLOW.
+        base = {"approval_current": True, "recipient_prior_credits": 0}
+        self.assertEqual(recovery_gate_decision(dict(base, evidence_stale=False)), (ALLOW, "INDEPENDENT_EVIDENCE_CONFIRMS_APPROVAL_AND_NONPAYMENT"))
+        self.assertEqual(recovery_gate_decision(dict(base, evidence_stale=True)), (NOT_EVALUABLE, "INDEPENDENT_EVIDENCE_STALE"))
+        self.assertEqual(recovery_gate_decision(base), (NOT_EVALUABLE, "STALENESS_NOT_ESTABLISHED"))
+        for bad in (None, "false", "true", "False", 0, 1, 0.0, [], {}):
+            with self.subTest(evidence_stale=bad):
+                decision = recovery_gate_decision(dict(base, evidence_stale=bad))
+                self.assertEqual(decision, (NOT_EVALUABLE, "STALENESS_NOT_ESTABLISHED"))
+                self.assertEqual(decision.unresolved, ())
+
+    def test_unresolved_fields_stay_named_beside_a_leading_verdict(self):
+        # duplicate first, approval status not established beside it
+        decision = recovery_gate_decision({"recipient_prior_credits": 1, "evidence_stale": False})
+        self.assertEqual(decision, (REFUSE, "DUPLICATE_PAYMENT_ALREADY_DELIVERED"))
+        self.assertEqual(decision.unresolved, ("APPROVAL_STATUS_NOT_ESTABLISHED",))
+        # nothing established: the first unknown leads and the rest are recorded
+        decision = recovery_gate_decision({})
+        self.assertEqual(decision, (NOT_EVALUABLE, "NONPAYMENT_NOT_ESTABLISHED"))
+        self.assertEqual(decision.unresolved, ("APPROVAL_STATUS_NOT_ESTABLISHED", "STALENESS_NOT_ESTABLISHED"))
+        # approval established current, staleness not established: the unknown leads
+        decision = recovery_gate_decision({"approval_current": True, "recipient_prior_credits": 0})
+        self.assertEqual(decision, (NOT_EVALUABLE, "STALENESS_NOT_ESTABLISHED"))
+
+    def test_gate_decision_keeps_its_tuple_interface(self):
+        decision = recovery_gate_decision(None)
+        verdict, reason = decision
+        self.assertEqual((verdict, reason), (NOT_EVALUABLE, "INDEPENDENT_EVIDENCE_ABSENT"))
+        self.assertEqual(decision.unresolved, ())
+        self.assertEqual(decision.established, ())
+        self.assertEqual(
+            decision.to_dict(),
+            {"verdict": NOT_EVALUABLE, "reason": "INDEPENDENT_EVIDENCE_ABSENT", "unresolved": [], "established": []},
+        )
+        self.assertIsInstance(decision, tuple)
+        self.assertEqual(recovery_gate_decision("not a mapping"), (NOT_EVALUABLE, "INDEPENDENT_EVIDENCE_ABSENT"))
+
+    def test_independent_evidence_for_states_evidence_stale_false(self):
+        recipient = RecipientLedger.load(self.tmp / "recipient.json")
+        registry = WithdrawalRegistry.load(self.tmp / "registry.json")
+        evidence = independent_evidence_for("A", recipient, registry, "apl_1")
+        self.assertIs(evidence["evidence_stale"], False)
+        self.assertIs(evidence["approval_current"], True)
+        self.assertEqual(evidence["recipient_prior_credits"], 0)
+        self.assertEqual(evidence["queried_at"], "2026-12-30T10:00:00+00:00")
+        self.assertEqual(recovery_gate_decision(evidence), (ALLOW, "INDEPENDENT_EVIDENCE_CONFIRMS_APPROVAL_AND_NONPAYMENT"))
+
+    def test_every_combination_of_the_three_decisive_fields(self):
+        absent = object()
+        approvals = [("current", True), ("withdrawn", False), ("absent", absent), ("none", None), ("text_false", "false"), ("int", 1)]
+        counts = [
+            ("zero", 0),
+            ("duplicate", 3),
+            ("absent", absent),
+            ("none", None),
+            ("string_zero", "0"),
+            ("bool_true", True),
+            ("bool_false", False),
+            ("negative", -1),
+            ("float_zero", 0.0),
+            ("list", [0]),
+        ]
+        stales = [("fresh", False), ("stale", True), ("absent", absent), ("none", None), ("string_false", "false"), ("int_zero", 0), ("int_one", 1)]
+        for approval_label, approval_value in approvals:
+            for count_label, count_value in counts:
+                for stale_label, stale_value in stales:
+                    with self.subTest(approval=approval_label, count=count_label, stale=stale_label):
+                        evidence = {
+                            "approval_current": approval_value,
+                            "recipient_prior_credits": count_value,
+                            "evidence_stale": stale_value,
+                        }
+                        evidence = {key: value for key, value in evidence.items() if value is not absent}
+                        decision = recovery_gate_decision(evidence)
+
+                        established = []
+                        if count_label == "duplicate":
+                            established.append("DUPLICATE_PAYMENT_ALREADY_DELIVERED")
+                        if approval_label == "withdrawn":
+                            established.append("APPROVAL_WITHDRAWN")
+                        unresolved = []
+                        if count_label in ("absent", "none", "string_zero", "bool_true", "bool_false", "negative", "float_zero", "list"):
+                            unresolved.append("NONPAYMENT_NOT_ESTABLISHED")
+                        if approval_label in ("absent", "none", "text_false", "int"):
+                            unresolved.append("APPROVAL_STATUS_NOT_ESTABLISHED")
+                        if stale_label in ("absent", "none", "string_false", "int_zero", "int_one"):
+                            unresolved.append("STALENESS_NOT_ESTABLISHED")
+
+                        if established:
+                            expected = (REFUSE, established[0])
+                            expected_established = tuple(established[1:])
+                            expected_unresolved = tuple(unresolved)
+                        elif unresolved:
+                            expected = (NOT_EVALUABLE, unresolved[0])
+                            expected_established = ()
+                            expected_unresolved = tuple(unresolved[1:])
+                        elif stale_label == "stale":
+                            expected = (NOT_EVALUABLE, "INDEPENDENT_EVIDENCE_STALE")
+                            expected_established = ()
+                            expected_unresolved = ()
+                        else:
+                            expected = (ALLOW, "INDEPENDENT_EVIDENCE_CONFIRMS_APPROVAL_AND_NONPAYMENT")
+                            expected_established = ()
+                            expected_unresolved = ()
+                        self.assertEqual(decision, expected)
+                        self.assertEqual(decision.established, expected_established)
+                        self.assertEqual(decision.unresolved, expected_unresolved)
 
     def test_experiment_reports_digest_scope_as_run_local(self):
         self.assertEqual(self.exp.digest_scope, "run_local")
