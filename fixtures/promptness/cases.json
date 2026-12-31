@@ -12,7 +12,8 @@
   "notes": [
     "The approval-reading module at 433a4abb has no received_at or promptness function; this is a profile text and a JSON fixture list, not a claim that the module implements promptness.",
     "Ordering expectations are the existing approval_reading.evaluate_revocation_order reading of the signed status block; the promptness layer sits beside it as a separate part.",
-    "The promptness_signature is a fixture verifier keyed digest over received_at together with the ordering fields, a stand-in for the profile's signature scheme."
+    "The promptness_signature is a fixture verifier keyed digest over received_at together with the ordering fields, a stand-in for the profile's signature scheme.",
+    "P11-P21 add the signed pending observation requested by Tymofii Pidlisnyi and Larry Lewis on the public-agentprotocol thread (31 Dec 2026): the observation binds revocation_id, pending status, observed_at, verifier_sequence and the verifier clock together with its own pending_signature.  Still pending after 61 s of a 60 s bound fails promptness (PENDING_AFTER_BOUND) while the ordering reading of the same block stays NOT_EVALUABLE / APPLIED_ORDER_MISSING; still pending after 30 s, at the bound, or with any binding link dropped reads inconclusive."
   ],
   "cases": [
     {
@@ -404,6 +405,506 @@
       },
       "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
       "sha256": "cf1dcb9cbfc5f8d0067cfbb0fc7627be6b789136ee889309dbf511a2803fd023"
+    },
+    {
+      "case_id": "P11_pending_at_30s_within_bound",
+      "title": "still pending after 30 s of a 60 s bound - promptness inconclusive, neither a pass nor a miss",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:00:30+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-001",
+        "status": "pending",
+        "observed_at": "2026-12-30T10:00:30+00:00",
+        "verifier_sequence": 12,
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "pending_signature": "5e7e2a3d44858dc121886a600dc958c7b295d534df5fc578e2f0640e8d1fa443"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "PENDING_WITHIN_BOUND",
+          "delay_s": null,
+          "pending_elapsed_s": 30
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "ba11b865a00e4e80d8abf8770a034ae8334d95d02a251eec73f208e9f76f71d1"
+    },
+    {
+      "case_id": "P12_pending_at_61s_over_bound",
+      "title": "still pending after 61 s of a 60 s bound - promptness fails on the pending record alone; ordering stays NOT_EVALUABLE (applied order missing)",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:01:01+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-001",
+        "status": "pending",
+        "observed_at": "2026-12-30T10:01:01+00:00",
+        "verifier_sequence": 12,
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "pending_signature": "388e3ab067cd7156784d5c14149e51bb24fcaa780dc0e2748fca334c8637e604"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "fail",
+          "reason": "PENDING_AFTER_BOUND",
+          "delay_s": null,
+          "pending_elapsed_s": 61
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "45acec8d3108045c1df5e67888bd443b28511cadf94b769d6e68439b49b0b46b"
+    },
+    {
+      "case_id": "P13_applied_time_absent_status_unknown",
+      "title": "applied_at absent and application status unknown - promptness inconclusive, APPLIED_TIME_MISSING, never zero and never a pass",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:02:00+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": null,
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "APPLIED_TIME_MISSING",
+          "delay_s": null
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "356a7e3132bfa343a2ffe39f71f41c4ebe4997eebeb6343c2392c8e16b5558f6"
+    },
+    {
+      "case_id": "P14_pending_at_bound_60s",
+      "title": "still pending at the inclusive 60 s bound - inconclusive: the deadline is not yet missed at the bound",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:01:00+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-001",
+        "status": "pending",
+        "observed_at": "2026-12-30T10:01:00+00:00",
+        "verifier_sequence": 12,
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "pending_signature": "9e56f5bfc0d7cae41a2f6152dbc2c24fa69c3a049e6b5f03ebab99b6f73888bd"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "PENDING_AT_BOUND",
+          "delay_s": null,
+          "pending_elapsed_s": 60
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "0ebd96644cdcdf63935c351e8b7efa78717a46374dddcd43ba69d2efd309befa"
+    },
+    {
+      "case_id": "P15_pending_61s_revocation_mismatch",
+      "title": "pending at 61 s but the observation names another revocation - binding dropped, inconclusive (not fail, not pass)",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:01:01+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-002",
+        "status": "pending",
+        "observed_at": "2026-12-30T10:01:01+00:00",
+        "verifier_sequence": 12,
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "pending_signature": "b54a093f8351fd6129a57758df85a54e396c3526bf14d02ad0fee3d73c3c62cf"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "PENDING_REVOCATION_MISMATCH",
+          "delay_s": null
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "3a1192c44b6b1d0e14177b5177dfcc9fcde71735fa6a8023239cc0e210908ce1"
+    },
+    {
+      "case_id": "P16_pending_61s_status_not_pending",
+      "title": "pending at 61 s but the observation status is not pending - binding dropped, inconclusive",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:01:01+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-001",
+        "status": "unknown",
+        "observed_at": "2026-12-30T10:01:01+00:00",
+        "verifier_sequence": 12,
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "pending_signature": "f6b919a7f6f80afe183839b7ffb1c0b2c1096a54dd7cd2e97c01ba3cf51eeec1"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "PENDING_STATUS_NOT_PENDING",
+          "delay_s": null
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "a8fc738a8205cd6eac1728468b00e53b72dac4410e28f7666dc073491906186e"
+    },
+    {
+      "case_id": "P17_pending_61s_observation_time_missing",
+      "title": "pending at 61 s but the observation time is absent - binding dropped, inconclusive",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:01:01+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-001",
+        "status": "pending",
+        "verifier_sequence": 12,
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "pending_signature": "741b5014b56e5e2d08e00620729295e20bfd781222b61e3c16d2ecb9d859b747"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "PENDING_TIME_MISSING",
+          "delay_s": null
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "c11cd51c88a50419d27b3984cb7b693f835df50cc829d80496c1c19d09deb96e"
+    },
+    {
+      "case_id": "P18_pending_61s_verifier_position_missing",
+      "title": "pending at 61 s but the verifier position is absent - binding dropped, inconclusive",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:01:01+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-001",
+        "status": "pending",
+        "observed_at": "2026-12-30T10:01:01+00:00",
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "pending_signature": "7520cc562288f273b336948ae40fa83a47b895d9a12890f91ee03705ef83a423"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "PENDING_POSITION_MISSING",
+          "delay_s": null
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "a77df854bb6019ff8984971d878f01c141c94fd3ff32c735e9eef1278f2b94a6"
+    },
+    {
+      "case_id": "P19_pending_61s_other_verifier_clock",
+      "title": "pending at 61 s on another verifier clock - binding dropped, inconclusive",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:01:01+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-001",
+        "status": "pending",
+        "observed_at": "2026-12-30T10:01:01+00:00",
+        "verifier_sequence": 12,
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-2",
+        "pending_signature": "8cadff0a45569c6835e5bb9aa9f629ad1954ca628487848f9aee056c55f6d353"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "PENDING_CLOCK_MISMATCH",
+          "delay_s": null
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "fc5acf339669b754e9101c8edc0bcf78c33f7e2d09e0eeaafb26087f3bdf7ec3"
+    },
+    {
+      "case_id": "P20_pending_61s_observation_unsigned",
+      "title": "pending at 61 s with the observation unsigned - binding dropped, inconclusive",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1",
+        "bound_value": 60,
+        "bound_unit": "s",
+        "bound_inclusive": true
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:01:01+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-001",
+        "status": "pending",
+        "observed_at": "2026-12-30T10:01:01+00:00",
+        "verifier_sequence": 12,
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "PENDING_OBSERVATION_UNSIGNED",
+          "delay_s": null
+        },
+        "reliance": null
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "f9e4826f31964f3f2f139e3e9f281617adc13833a2aae4ddb82de361c652d3e7"
+    },
+    {
+      "case_id": "P21_pending_61s_no_bound_named",
+      "title": "pending at 61 s under no named bound - no pass, at most ALLOW_CONDITIONAL on a bound being supplied",
+      "profile": {
+        "profile_id": "traceguard.promptness",
+        "profile_version": "0.1"
+      },
+      "status_block": {
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "revocation_id": "revocation-001",
+        "received_at": "2026-12-30T10:00:00+00:00",
+        "received_sequence": 10,
+        "signature": "3f3cc1a047f5f475e36585e7a15ff20dcd4ea98bba235462f31e85f83bbcf08b",
+        "promptness_signature": "d69e6760d3980eed81622317c30c71b4a6cc1307e4d94c612fad71449906d910"
+      },
+      "decision_at": "2026-12-30T10:01:01+00:00",
+      "decision_sequence": null,
+      "delivery_log": null,
+      "pending_observation": {
+        "revocation_id": "revocation-001",
+        "status": "pending",
+        "observed_at": "2026-12-30T10:01:01+00:00",
+        "verifier_sequence": 12,
+        "verifier_id": "verifier-1",
+        "clock_id": "verifier-clock-1",
+        "pending_signature": "388e3ab067cd7156784d5c14149e51bb24fcaa780dc0e2748fca334c8637e604"
+      },
+      "expected": {
+        "ordering": {
+          "verdict": "NOT_EVALUABLE",
+          "reason": "APPLIED_ORDER_MISSING"
+        },
+        "promptness": {
+          "verdict": "inconclusive",
+          "reason": "BOUND_NOT_NAMED",
+          "delay_s": null,
+          "pending_elapsed_s": 61
+        },
+        "reliance": {
+          "verdict": "ALLOW_CONDITIONAL",
+          "reason": "BOUND_NOT_NAMED",
+          "condition": "a bound is supplied"
+        }
+      },
+      "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
+      "sha256": "22f651325670c6b4d63642c10325dafc24761ac7b991f612972136097fb3ece2"
     }
   ]
 }

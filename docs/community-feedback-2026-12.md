@@ -2,10 +2,12 @@
 
 Branch `community-feedback-20261230`, based on `b43af95`, pushed to `origin`
 at `433a4abb184165c5887009d9cdb1e5a3626b2a22` (five commits ahead of
-`main`; `main` stays at `b43af95`).  The follow-up commit on top of
+`main`; `main` stays at `b43af95`).  The follow-up commits on top of
 `433a4abb` -- the recovery-gate precedence, `evidence_stale` validation,
 AB-14 case manifest and approval-reading promptness fixture set described
-below -- is local-only and not pushed yet (push waits for the maintainer's
+below, and a further commit adding the signed pending-observation cases
+P11–P21 requested by Tymofii Pidlisnyi and Larry Lewis on 31 Dec 2026 --
+are local-only and not pushed yet (push waits for the maintainer's
 approval).  Existing behaviour is unchanged: every new capability lives in a
 new module with its own tests and fixtures.
 
@@ -17,7 +19,7 @@ new module with its own tests and fixtures.
 | `traceguard/approval_reading.py` | Xinghua Zhao / Roel Schuurkes / Larry Lewis / Alan Karp, 29–30 Dec 2026 | Receiver-side action for an approval-binding check (REFUSE / STALE / NOT_EVALUABLE / ALLOW); AB-08 per-caller consumption record with `second_caller_state` (`fail_at_A2` \| `not_evaluated`); AB-10 withdrawal propagation and `coverage_unshown`; revocation order by the verifier's signed `applied_at` + sequence number, with the `authority_effective_at` invariance test. |
 | `traceguard/recovery.py` | Cesar Agliardi Pereira — ALAYA-999 Research Project, Brazil, 30 Dec 2026 (AB-14 paired recovery test) | A/B/C paired recovery experiment over the real `Agent.resume` + `ApprovalStore` + `ReceiptLedger`: A normal, B withdrawn with evidence lost (`NOT_EVALUABLE`), C already paid with record lost (`NOT_EVALUABLE`); hidden recipient ledger and withdrawal registry outside the restore; identical-evidence check; without external evidence never PASS (hold, action reported separately); run D independent evidence exposes a block-everything gate. Also states the evidence AB-00 must carry to earn its pass. `recovery_gate_decision` validates its three decisive fields instead of defaulting them, returns a `GateDecision` `(verdict, reason)` tuple that records `unresolved` and `established` reasons beside the leading one, and orders REFUSE before NOT_EVALUABLE before ALLOW (see below); experiment records carry `digest_scope: run_local`. |
 | `traceguard/ab14_manifest.py` + `fixtures/ab14/` | Xinghua Zhao (W3C public-agent-conformance, 30 Dec 2026) and Shunjiro Ono ask for the AB-14 cases to be pinned as a case manifest | Fixed, pinned AB-14 case list: `fixtures/ab14/cases.json` (47 cases) and `fixtures/ab14/manifest.json`. Every case carries its id, input, expected verdict and reason, the `sha256` of `traceguard/recovery.py` and `tests/test_ab14_paired_recovery.py` at `433a4abb`, and its own `sha256`. `python -m traceguard.ab14_manifest` refuses bytes that differ from the manifest and runs each case against the live gate or one `run_ab14` run. |
-| `traceguard/promptness_fixtures.py` + `fixtures/promptness/` | Xinghua Zhao / Tymofii Pidlisnyi, W3C public-agentprotocol 30 Dec 2026 (promptness as a separate layer) | Profile text `fixtures/promptness/profile.md` (`traceguard.promptness` / `0.1`, bound 60 s inclusive, `received_at` + `applied_at` on the verifier clock signed together, equal-time sequence rule, named reasons) and ten pinned JSON cases P01–P10, each with its own `sha256` and the `commit_pin` `433a4abb`, with expected ordering (the existing `evaluate_revocation_order` reading) and promptness/reliance per case. A profile text and fixture list, not a claim that the module implements promptness. |
+| `traceguard/promptness_fixtures.py` + `fixtures/promptness/` | Xinghua Zhao / Tymofii Pidlisnyi, W3C public-agentprotocol 30 Dec 2026 (promptness as a separate layer); Tymofii Pidlisnyi and Larry Lewis, 31 Dec 2026 (pending cases) | Profile text `fixtures/promptness/profile.md` (`traceguard.promptness` / `0.1`, bound 60 s inclusive, `received_at` + `applied_at` on the verifier clock signed together, equal-time sequence rule, named reasons) and twenty-one pinned JSON cases P01–P21, each with its own `sha256` and the `commit_pin` `433a4abb`, with expected ordering (the existing `evaluate_revocation_order` reading) and promptness/reliance per case. P11–P21 add the signed pending observation (`status` = `pending`, `observed_at`, verifier position, same `revocation_id` and verifier clock, own `pending_signature`): still pending after 61 s of a 60 s bound fails promptness, still pending after 30 s, at the bound or with any binding link dropped stays inconclusive. A profile text and fixture list, not a claim that the module implements promptness. |
 | `traceguard/ossf45.py` | ossf/ai-ml-security issue #64 (moneytool, 805-ai) | Section 4.5 rows in the four parts of section 1 with a policy digest per result (4.5.3 split into amount and order); 4.5.4/4.5.5 as expected-not-run; receiver-side delivery judge for the kernel-drop case (`UNRESOLVED` when no receiver record). |
 | `traceguard/ab_fixtures.py` + `fixtures/ab/` | approval-binding fixture family (public proposal, 29 Dec 2026) | Pinned deterministic fixture bytes: AB-00 baseline, AB-01..AB-13 single-change mutations, plus procedure fixtures AB-08 (two identical requests in flight), AX-01 (AAuth R1: one decision, two tokens on different holds) and AB-10b (stale-view unreached withdrawal with the three propagation fields). `manifest.json` carries every sha256. |
 | `traceguard/ab_runner.py` | same | Reference checker + v0.1 section 5.5 record emitter: `python -m traceguard.ab_runner --out build/ab-records`. Emits one section 5.5 record per fixture (target_check, input sha256, derived_from change, expected, observed, verdict, isolation block, paired baseline, provenance), the isolation.json block (R4), rubric.json (R4/R7 marked `proposed_additional_corpus_admission_criteria`, not v0.1 requirements), and the three procedure results. AB-13 has its own canonicalization check; failing it indicts the checker, not the gate. |
@@ -108,9 +110,9 @@ new module with its own tests and fixtures.
   `bound_unit` s, `bound_inclusive` true; `received_at` and `applied_at`
   both on the verifier clock, signed together with `verifier_id`,
   `verifier_sequence` and `clock_id`; equal times settled by the verifier
-  sequence, never a timestamp tie-break; named reasons) and ten pinned JSON
-  cases P01–P10, each with its own `sha256` and the `commit_pin`
-  `433a4abb184165c5887009d9cdb1e5a3626b2a22`.  The cases: within the bound
+  sequence, never a timestamp tie-break; named reasons) and twenty-one pinned
+  JSON cases P01–P21, each with its own `sha256` and the `commit_pin`
+  `433a4abb184165c5887009d9cdb1e5a3626b2a22`.  The first ten cases: within the bound
   (30 s, pass), at the bound (60 s, pass, inclusive), over the bound (61 s,
   fail while the ordering reading stays `PASS`), `received_at` absent
   (inconclusive, delay NOT_EVALUABLE, never zero), equal times with receipt
@@ -125,6 +127,41 @@ new module with its own tests and fixtures.
   with expected ordering (`evaluate_revocation_order` on the existing signed
   block) and promptness per case, not a claim that the module implements
   promptness.
+- **Pending observations** (Tymofii Pidlisnyi, 31 Dec 2026 02:33 KST;
+  Larry Lewis, 03:11 KST, public-agentprotocol "Conformance cases for
+  mid-task halts") -- P11–P21 add the pending case to the shared fixture
+  set.  A status block with no `applied_at` is read beside a separate signed
+  `pending_observation` that binds `revocation_id`, `status` = `pending`,
+  `observed_at`, `verifier_sequence`, `verifier_id` and `clock_id` with its
+  own `pending_signature` (`traceguard.promptness.pending/0.1`); the block
+  carries `revocation_id` under its `promptness_signature` as well.  The
+  three cases Tymofii named: still pending after 30 s of a 60 s bound →
+  `inconclusive` / `PENDING_WITHIN_BOUND` (P11, `pending_elapsed_s` 30);
+  still pending after 61 s → `fail` / `PENDING_AFTER_BOUND` (P12,
+  `pending_elapsed_s` 61, `delay_s` null) and this is the promptness claim
+  only — the ordering reading of the same block stays `NOT_EVALUABLE` /
+  `APPLIED_ORDER_MISSING`; applied time absent and application status
+  unknown → `inconclusive` / `APPLIED_TIME_MISSING` (P13).  P14 (still
+  pending at the inclusive 60 s bound) is `inconclusive` /
+  `PENDING_AT_BOUND`.  P15–P20 are the binding negatives at 61 s — another
+  revocation (`PENDING_REVOCATION_MISMATCH`), status not pending
+  (`PENDING_STATUS_NOT_PENDING`), observation time absent
+  (`PENDING_TIME_MISSING`), verifier position absent
+  (`PENDING_POSITION_MISSING`), another verifier clock
+  (`PENDING_CLOCK_MISMATCH`), unsigned observation
+  (`PENDING_OBSERVATION_UNSIGNED`) — each reads `inconclusive` with its own
+  reason, never `fail` and never `pass`; the other binding links (missing
+  revocation id, invalid signature, another verifier id, observation
+  position not after receipt, missing receipt position) and the remaining
+  edges (exclusive bound at 60 s → `fail`, no bound named → `BOUND_NOT_NAMED`,
+  pending before receipt → `NEGATIVE_DELAY`, a pending observation after
+  `applied_at` → `PENDING_CONTRADICTS_APPLIED`, a pending observation before
+  `applied_at` not read) are covered by
+  `tests/test_promptness_fixtures.py`.  P21 is pending at 61 s under no
+  named bound → `inconclusive` / `BOUND_NOT_NAMED` with reliance
+  `ALLOW_CONDITIONAL`.  The ten earlier cases P01–P10 are unchanged
+  (byte-identical case digests; the set's file and profile digests changed
+  with the added cases).
 
 ## Tests
 
@@ -134,8 +171,8 @@ New test files (stdlib `unittest`, run with pytest):
 - `tests/test_approval_reading.py` (25 tests)
 - `tests/test_ab14_paired_recovery.py` (22 tests, including the run D′ malformed-evidence cases, the precedence/staleness rows and the 420-combination matrix of the three decisive fields; 434 subtests)
 - `tests/test_ab14_manifest.py` + `fixtures/ab14/` (8 tests, 96 subtests)
-- `tests/test_promptness_fixtures.py` + `fixtures/promptness/` (10 tests, 72 subtests)
+- `tests/test_promptness_fixtures.py` + `fixtures/promptness/` (15 tests, 212 subtests)
 - `tests/test_ab_family.py` + `fixtures/ab/` (13 tests)
 - `tests/test_ossf45.py` + `tests/fixtures/ossf45/receiver_side_rows.json` (10 tests)
 
-Full suite: 369 passed, 740 subtests passed (269 at `b43af95` + 100 new).
+Full suite: 374 passed, 880 subtests passed (269 at `b43af95` + 105 new).

@@ -4,15 +4,15 @@
   "commit_pin": "433a4abb184165c5887009d9cdb1e5a3626b2a22",
   "profile": {
     "path": "profile.md",
-    "sha256": "308cd2a87a2e2b1eb99d2054a3ddce4a095598218732ed0a871eb0871529c816"
+    "sha256": "b7b13e5e0e4d3a61544e456717904593b8df17fe129c5ca07522f822f132258b"
   },
   "files": {
     "cases.json": {
       "path": "cases.json",
-      "sha256": "58478650963b8e79122b6eaa501fa1d3f534ba3918276fa1a9d15e363b066a1b"
+      "sha256": "3e2509824d4ca58ead38323ad36f26d4e266d64c8d11fc521a0871b30142bfd0"
     }
   },
-  "case_count": 10,
+  "case_count": 21,
   "cases": {
     "P01_within_bound_30s": {
       "path": "cases.json",
@@ -53,6 +53,50 @@
     "P10_contradicting_delivery_log": {
       "path": "cases.json",
       "sha256": "cf1dcb9cbfc5f8d0067cfbb0fc7627be6b789136ee889309dbf511a2803fd023"
+    },
+    "P11_pending_at_30s_within_bound": {
+      "path": "cases.json",
+      "sha256": "ba11b865a00e4e80d8abf8770a034ae8334d95d02a251eec73f208e9f76f71d1"
+    },
+    "P12_pending_at_61s_over_bound": {
+      "path": "cases.json",
+      "sha256": "45acec8d3108045c1df5e67888bd443b28511cadf94b769d6e68439b49b0b46b"
+    },
+    "P13_applied_time_absent_status_unknown": {
+      "path": "cases.json",
+      "sha256": "356a7e3132bfa343a2ffe39f71f41c4ebe4997eebeb6343c2392c8e16b5558f6"
+    },
+    "P14_pending_at_bound_60s": {
+      "path": "cases.json",
+      "sha256": "0ebd96644cdcdf63935c351e8b7efa78717a46374dddcd43ba69d2efd309befa"
+    },
+    "P15_pending_61s_revocation_mismatch": {
+      "path": "cases.json",
+      "sha256": "3a1192c44b6b1d0e14177b5177dfcc9fcde71735fa6a8023239cc0e210908ce1"
+    },
+    "P16_pending_61s_status_not_pending": {
+      "path": "cases.json",
+      "sha256": "a8fc738a8205cd6eac1728468b00e53b72dac4410e28f7666dc073491906186e"
+    },
+    "P17_pending_61s_observation_time_missing": {
+      "path": "cases.json",
+      "sha256": "c11cd51c88a50419d27b3984cb7b693f835df50cc829d80496c1c19d09deb96e"
+    },
+    "P18_pending_61s_verifier_position_missing": {
+      "path": "cases.json",
+      "sha256": "a77df854bb6019ff8984971d878f01c141c94fd3ff32c735e9eef1278f2b94a6"
+    },
+    "P19_pending_61s_other_verifier_clock": {
+      "path": "cases.json",
+      "sha256": "fc5acf339669b754e9101c8edc0bcf78c33f7e2d09e0eeaafb26087f3bdf7ec3"
+    },
+    "P20_pending_61s_observation_unsigned": {
+      "path": "cases.json",
+      "sha256": "f9e4826f31964f3f2f139e3e9f281617adc13833a2aae4ddb82de361c652d3e7"
+    },
+    "P21_pending_61s_no_bound_named": {
+      "path": "cases.json",
+      "sha256": "22f651325670c6b4d63642c10325dafc24761ac7b991f612972136097fb3ece2"
     }
   }
 }
