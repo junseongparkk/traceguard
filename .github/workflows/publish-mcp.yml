@@ -1,0 +1,100 @@
+name: publish-mcp
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version declared in mcp/pyproject.toml and mcp/server.json (e.g. 0.1.0)"
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: pypi-publish-mcp
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify version, package name and registry marker
+        env:
+          WANT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, re, tomllib
+          want = os.environ["WANT"]
+          root = pathlib.Path("mcp")
+          proj = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+          init = (root / "src" / "traceguard_agent_mcp" / "__init__.py").read_text(encoding="utf-8")
+          init_version = re.search(r'__version__\s*=\s*"([^"]+)"', init).group(1)
+          server = json.loads((root / "server.json").read_text(encoding="utf-8"))
+          readme = (root / "README.md").read_text(encoding="utf-8")
+          pkg = server["packages"][0]
+          problems = []
+          if proj["name"] != "traceguard-agent-mcp":
+              problems.append("pyproject name is %r" % proj["name"])
+          if proj["version"] != want:
+              problems.append("pyproject version %r != input %r" % (proj["version"], want))
+          if init_version != want:
+              problems.append("__version__ %r != input %r" % (init_version, want))
+          if server["version"] != want:
+              problems.append("server.json version %r != input %r" % (server["version"], want))
+          if pkg["identifier"] != "traceguard-agent-mcp" or pkg["version"] != want:
+              problems.append("server.json packages[0] mismatch: %r" % (pkg,))
+          if pkg["registryType"] != "pypi" or pkg["transport"]["type"] != "stdio":
+              problems.append("server.json packages[0] must be pypi + stdio")
+          marker = "mcp-name: %s" % server["name"]
+          if marker not in readme:
+              problems.append("README.md is missing the ownership marker %r" % marker)
+          print("package=%s version=%s server=%s marker=%s" % (proj["name"], proj["version"], server["name"], marker))
+          if problems:
+              raise SystemExit("; ".join(problems) + " (edit mcp/ and re-run before publishing)")
+          PY
+
+      - name: Install build tools
+        run: python -m pip install --upgrade build twine
+
+      - name: Build sdist and wheel from mcp/
+        run: python -m build --outdir dist mcp
+
+      - name: Check distributions
+        run: twine check --strict dist/*
+
+      - name: Verify the built wheel carries the mcp-name marker
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import glob, zipfile
+          whls = glob.glob("dist/traceguard_agent_mcp-*.whl")
+          assert len(whls) == 1, whls
+          with zipfile.ZipFile(whls[0]) as z:
+              meta = [n for n in z.namelist() if n.endswith(".dist-info/METADATA")]
+              assert len(meta) == 1, meta
+              text = z.read(meta[0]).decode("utf-8")
+          assert "mcp-name: io.github.junseongparkk/traceguard-agent" in text, "marker missing from wheel METADATA"
+          print("marker present in", whls[0])
+          PY
+
+      - name: Smoke test the built wheel against the PyPI traceguard-agent
+        run: |
+          set -euo pipefail
+          python -m pip install dist/*.whl pytest
+          traceguard-agent-mcp --version
+          (cd mcp && python -m pytest tests -q)
+
+      - name: Publish to PyPI (Trusted Publishing via OIDC)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/

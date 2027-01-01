@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.junseongparkk/traceguard-agent",
+  "title": "TraceGuard",
+  "description": "Verify TraceGuard receipt ledgers and analyze captured agent traces offline.",
+  "repository": {
+    "url": "https://github.com/junseongparkk/traceguard",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "traceguard-agent-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
