@@ -18,6 +18,7 @@ import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from urllib.parse import urlparse
 from typing import Any, Callable, Mapping, Sequence
 
 Message = dict[str, Any]
@@ -302,6 +303,9 @@ class OpenAICompatibleModel:
     ) -> None:
         if not model:
             raise ValueError("model name is required")
+        parsed = urlparse(base_url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError("base_url must be an http:// or https:// URL")
         self.model = model
         self.model_name = model
         self.base_url = base_url.rstrip("/")
@@ -342,7 +346,8 @@ class OpenAICompatibleModel:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            # base_url is restricted to http/https in __init__ (B310 false positive).
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:  # nosec B310
                 raw = response.read().decode("utf-8")
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")[:300]

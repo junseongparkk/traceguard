@@ -8,5 +8,5 @@ The package contains three pieces that can be used separately:
 * ``traceguard.replay`` -- a deterministic viewer for captured envelopes.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 AGENT_NAME = "OpsGuard"

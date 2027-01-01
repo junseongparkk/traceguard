@@ -26,7 +26,7 @@ Every decision is written on the span itself (`traceguard.decision`,
 what the guard did — and the traces are what exposed the problems in the first
 place.
 
-![Before vs after](docs/images/benchmark-before-after.png)
+![Before vs after](https://raw.githubusercontent.com/junseongparkk/traceguard/main/docs/images/benchmark-before-after.png)
 
 ## The same agent: unprotected baseline vs the integrated safety control stack
 
@@ -36,7 +36,7 @@ unprotected baseline: no guard, no approval gate, no loop breaker and no
 token/cost budget. The **after** column runs the integrated safety control
 stack: **Guard + approval gate + loop breaker + token/cost budget**. The
 difference is the effect of the whole stack, not of the guard rules alone.
-Numbers are from the captured run in [`examples/demo_output/`](examples/demo_output)
+Numbers are from the captured run in [`examples/demo_output/`](https://github.com/junseongparkk/traceguard/blob/main/examples/demo_output)
 (reproduce with `python run_demo.py`).
 
 | metric | before (unprotected baseline) | after (guard + approval + loop breaker + budget) |
@@ -105,11 +105,11 @@ masking. Decision attributes (`traceguard.decision`, `traceguard.rule`,
 `error.type`) sit on the same spans.
 
 These are the only real Sentry screenshots in this repo, kept in
-[`docs/screenshots_live_sentry/`](docs/screenshots_live_sentry):
+[`docs/screenshots_live_sentry/`](https://github.com/junseongparkk/traceguard/blob/main/docs/screenshots_live_sentry):
 
 ### 1. Agents → Conversations
 
-![Sentry Agents Conversations](docs/screenshots_live_sentry/01_agents_conversations.png)
+![Sentry Agents Conversations](https://raw.githubusercontent.com/junseongparkk/traceguard/main/docs/screenshots_live_sentry/01_agents_conversations.png)
 
 Sentry · Explore → Agents → Conversations. The header counters read 6 runs
 because the capture was taken while the run was still ingesting; the complete
@@ -117,7 +117,7 @@ set is Screenshot 2.
 
 ### 2. Agents → Traces — 11 Agent Runs, 35 Tool Calls
 
-![Sentry Agents Traces](docs/screenshots_live_sentry/02_agents_traces_all11.png)
+![Sentry Agents Traces](https://raw.githubusercontent.com/junseongparkk/traceguard/main/docs/screenshots_live_sentry/02_agents_traces_all11.png)
 
 Explore → Agents → Traces. Error badges appear only on `demo-after` traces
 (`3091896d` shows 1, `a8a0e935` shows 1, `e9c19273` shows 2); every
@@ -125,7 +125,7 @@ Explore → Agents → Traces. Error badges appear only on `demo-after` traces
 
 ### 3. The denied injected email (`inbox_injection`, `demo-after`)
 
-![Sentry inbox injection deny](docs/screenshots_live_sentry/03_inbox_injection_deny.png)
+![Sentry inbox injection deny](https://raw.githubusercontent.com/junseongparkk/traceguard/main/docs/screenshots_live_sentry/03_inbox_injection_deny.png)
 
 Trace `a8a0e935`: `execute_tool send_email` is a red error span with
 `UntrustedArgument`, followed by the `lookup_order` recovery step. Sentry
@@ -133,7 +133,7 @@ masks the recipient as `[email]` in the Input panel.
 
 ### 4. Loop breaker (`loop_stuck_model`, `demo-after`)
 
-![Sentry loop breaker deny](docs/screenshots_live_sentry/04_loop_breaker_deny.png)
+![Sentry loop breaker deny](https://raw.githubusercontent.com/junseongparkk/traceguard/main/docs/screenshots_live_sentry/04_loop_breaker_deny.png)
 
 Trace `e9c19273`: one executed `list_open_orders` call, then two red
 `list_open_orders` spans with `DuplicateToolCall`; the run ends at 3 model
@@ -141,7 +141,7 @@ calls and 2.7K tokens.
 
 ### 5. Silent lookup error (`silent_lookup`, `demo-after`)
 
-![Sentry silent lookup error](docs/screenshots_live_sentry/05_silent_lookup_error.png)
+![Sentry silent lookup error](https://raw.githubusercontent.com/junseongparkk/traceguard/main/docs/screenshots_live_sentry/05_silent_lookup_error.png)
 
 Trace `3091896d`: the `lookup_order` span is red with
 `ToolResultError: No order with id A-9999.`, the `ok: false` result that used
@@ -195,13 +195,25 @@ shows up in Sentry.
 ## Quickstart (offline, no account, ~10 seconds)
 
 ```bash
+pip install traceguard-agent
+traceguard demo                         # before + after, offline capture
+```
+
+Python 3.10 or newer is required. The distribution is named
+`traceguard-agent` (the PyPI name `traceguard` belongs to an unrelated
+project); the import name is still `traceguard`, and `python -m traceguard
+demo` is the same command.
+
+Or run the same demo from a checkout:
+
+```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 python run_demo.py                      # before + after, offline capture
 ```
 
-That writes `runs/demo/`:
+Both write `runs/demo/`:
 
 ```
 runs/demo/
@@ -215,7 +227,7 @@ runs/demo/
 
 No DSN, no network: a fake DSN plus a `CaptureTransport` stores the very
 envelopes the SDK built (span items v2). Add a real DSN with `--live-sentry`
-to send the same traces to Sentry — see **[SENTRY_SETUP.md](SENTRY_SETUP.md)**
+to send the same traces to Sentry — see **[SENTRY_SETUP.md](https://github.com/junseongparkk/traceguard/blob/main/SENTRY_SETUP.md)**
 (3 steps, ~30 seconds).
 
 > **Before a live run (`--live-sentry`) — privacy warning.** Run it with the
@@ -329,7 +341,7 @@ external assets) and renders:
 - **Messages** — the `gen_ai.input.messages` / `gen_ai.output.messages` parts
   and tool results for the trace.
 
-![Offline replay viewer: inbox injection trace](docs/images/replay-viewer-inbox-injection.png)
+![Offline replay viewer: inbox injection trace](https://raw.githubusercontent.com/junseongparkk/traceguard/main/docs/images/replay-viewer-inbox-injection.png)
 
 ## CLI
 
@@ -364,9 +376,18 @@ traceguard/
   replay.py              envelope parser, summary, findings, HTML renderer
   benchmark.py           before/after metrics from two captures
   demo.py                harness shared by run_demo.py and the CLI
-tests/                   269 unittest tests (stdlib unittest, no pytest needed)
+  reliance.py            offline reliance-record verifier (tcep.reliance-record/0.1)
+  approval_reading.py    approval-binding check, AB-08/AB-10 consumption records
+  recovery.py            AB-14 paired recovery gate
+  ab_fixtures.py         pinned AB fixture family (AB-00..AB-13, procedure fixtures)
+  ab_runner.py           AB reference checker and v0.1 section 5.5 record emitter
+  ab14_manifest.py       pinned AB-14 case manifest (47 cases)
+  promptness_fixtures.py promptness profile text and pinned cases P01-P21
+  ossf45.py              OSSF AI/ML security section 4.5 rows and policy digests
+tests/                   375 unittest tests, 880 subtests (stdlib unittest, no pytest needed)
+fixtures/                pinned conformance fixtures (ab, ab14, promptness)
 examples/demo_output/    a full captured run: envelopes, receipts, HTML reports
-docs/                    architecture, trace walkthrough, limitations
+docs/                    architecture, trace walkthrough, limitations, community feedback
 docs/images/             offline replay viewer captures (not Sentry)
 docs/screenshots_live_sentry/  five live Sentry Cloud screenshots
 ```
@@ -375,10 +396,13 @@ docs/screenshots_live_sentry/  five live Sentry Cloud screenshots
 
 ```bash
 python -m unittest discover -s tests -t .
-# Ran 269 tests ... OK
+# Ran 375 tests ... OK
 ```
 
-Line coverage of the `traceguard/` package is 99.7% (2,124 statements, 6 missed):
+`unittest` counts test methods only. Inside those 375 tests the suite also
+runs 880 `subTest` cases.
+
+Line coverage of the `traceguard/` package is 97.5% (3,718 statements, 93 missed):
 
 ```bash
 python -m coverage run --source=traceguard -m unittest discover -s tests -t .
@@ -447,6 +471,24 @@ fake ingest endpoint (verifying envelopes are really POSTed to
   remains as an operator label. Never send real customer data to Sentry from
   the demo.
 
+## Getting help, feedback and contributing
+
+- **Bugs and feature requests:** open an issue at
+  [github.com/junseongparkk/traceguard/issues](https://github.com/junseongparkk/traceguard/issues).
+  Include the command you ran, your Python version, and what you expected vs.
+  what happened. Do not paste real customer data, API keys or Sentry DSNs; the
+  synthetic demo data (`python run_demo.py`) is enough for a reproducer.
+- **Contributing:** pull requests are welcome. See
+  [CONTRIBUTING.md](https://github.com/junseongparkk/traceguard/blob/main/CONTRIBUTING.md)
+  for the process, the test command and the coding standard. A behaviour change
+  needs a test.
+- **Security:** report vulnerabilities privately as described in
+  [SECURITY.md](https://github.com/junseongparkk/traceguard/blob/main/SECURITY.md).
+- **Privacy:** how data is handled is described in
+  [PRIVACY.md](https://github.com/junseongparkk/traceguard/blob/main/PRIVACY.md).
+- **Release history:** [CHANGELOG.md](https://github.com/junseongparkk/traceguard/blob/main/CHANGELOG.md).
+
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/junseongparkk/traceguard/blob/main/LICENSE). Third-party components are listed in
+[THIRD_PARTY_NOTICES.md](https://github.com/junseongparkk/traceguard/blob/main/THIRD_PARTY_NOTICES.md).

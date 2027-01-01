@@ -10,7 +10,6 @@ from traceguard.promptness_fixtures import (
     COMMIT_PIN,
     FULL_PROFILE,
     NO_BOUND_PROFILE,
-    PENDING_AT_61S,
     REVOCATION_ID,
     UNVERSIONED_PROFILE,
     VERIFIER_KEY,

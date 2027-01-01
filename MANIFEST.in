@@ -1,0 +1,5 @@
+include run_demo.py requirements.txt SENTRY_SETUP.md
+recursive-include tests *.py *.json
+recursive-include fixtures *.json *.md
+recursive-include docs *.md *.png
+recursive-include examples *.json *.jsonl *.md *.html *.txt

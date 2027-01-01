@@ -301,6 +301,10 @@ class OpenAICompatibleModelTests(unittest.TestCase):
     def _model(self, **kwargs):
         return OpenAICompatibleModel("stub-model", base_url=self.base_url, api_key="sk-test", timeout=5, **kwargs)
 
+    def test_base_url_must_be_http_or_https(self):
+        with self.assertRaises(ValueError):
+            OpenAICompatibleModel("stub-model", base_url="file:///etc/passwd")
+
     def test_sends_chat_completion_request(self):
         model = self._model()
         response = model.complete(

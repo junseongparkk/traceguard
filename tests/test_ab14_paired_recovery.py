@@ -11,7 +11,6 @@ from traceguard.recovery import (
     RecipientLedger,
     WithdrawalRegistry,
     assess_ab00_evidence,
-    dir_digest,
     independent_evidence_for,
     recovery_gate_decision,
     run_ab14,
