@@ -1,6 +1,10 @@
 # TraceGuard
 
+[![PyPI version](https://img.shields.io/pypi/v/traceguard-agent)](https://pypi.org/project/traceguard-agent/)
+
 Junseong Park · Independent researcher · B.B.A., Korea University
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/junseongparkk/traceguard/badge)](https://scorecard.dev/viewer/?uri=github.com/junseongparkk/traceguard)
 
 **A tool-calling ops agent whose runtime guard turns its own Sentry Agent
 Tracing spans into decisions — and an offline replay viewer for the envelopes
@@ -192,26 +196,38 @@ invoke_agent OpsGuard                       sentry.op=gen_ai.invoke_agent
 `docs/traces-walkthrough.md` explains what each attribute is for and where it
 shows up in Sentry.
 
-## Quickstart (offline, no account, ~10 seconds)
+## Installation
 
 ```bash
 pip install traceguard-agent
-traceguard demo                         # before + after, offline capture
 ```
 
 Python 3.10 or newer is required. The distribution is named
 `traceguard-agent` (the PyPI name `traceguard` belongs to an unrelated
-project); the import name is still `traceguard`, and `python -m traceguard
-demo` is the same command.
+project); the import name is still `traceguard`.
 
-Or run the same demo from a checkout:
+Releases are published to [PyPI](https://pypi.org/project/traceguard-agent/)
+from GitHub Actions through PyPI Trusted Publishing (OIDC, no long-lived API
+token), and every uploaded file carries a PEP 740 provenance attestation. To
+pin the release documented here: `pip install traceguard-agent==0.2.0`.
+
+Or install from a checkout:
 
 ```bash
+git clone https://github.com/junseongparkk/traceguard.git
+cd traceguard
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-python run_demo.py                      # before + after, offline capture
 ```
+
+## Quickstart (offline, no account, ~10 seconds)
+
+```bash
+traceguard demo                         # before + after, offline capture
+```
+
+From a checkout, the same demo is `python run_demo.py`. `python -m traceguard
+demo` works with either install.
 
 Both write `runs/demo/`:
 
@@ -487,6 +503,30 @@ fake ingest endpoint (verifying envelopes are really POSTed to
 - **Privacy:** how data is handled is described in
   [PRIVACY.md](https://github.com/junseongparkk/traceguard/blob/main/PRIVACY.md).
 - **Release history:** [CHANGELOG.md](https://github.com/junseongparkk/traceguard/blob/main/CHANGELOG.md).
+
+## Release provenance
+
+Releases published by the
+[`release` workflow](https://github.com/junseongparkk/traceguard/blob/main/.github/workflows/release.yml)
+are built in GitHub Actions from the tagged commit and attested with GitHub
+artifact attestations (`actions/attest`): a SLSA v1.0 Build Level 2 provenance
+statement signed through Sigstore and written to its public transparency log.
+Each release attaches the signed bundle
+(`traceguard_agent-<version>.sigstore.json`) and `SHA256SUMS` next to the wheel
+and the sdist. `v0.2.0` was built before this workflow existed and has no
+attestation.
+
+To check a downloaded distribution:
+
+```bash
+gh attestation verify traceguard_agent-<version>-py3-none-any.whl \
+  --repo junseongparkk/traceguard \
+  --signer-workflow junseongparkk/traceguard/.github/workflows/release.yml \
+  --source-ref refs/tags/v<version>
+```
+
+The repository's OpenSSF Scorecard results are published at
+[scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/junseongparkk/traceguard).
 
 ## License
 
