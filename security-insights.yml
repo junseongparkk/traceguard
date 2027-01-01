@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
+header:
+  schema-version: 2.2.0
+  last-updated: '2027-01-01'
+  last-reviewed: '2027-01-01'
+  url: https://raw.githubusercontent.com/junseongparkk/traceguard/main/security-insights.yml
+  comment: Security Insights for TraceGuard, a deterministic guard layer for tool-calling agents, and its offline replay viewer.
+
+project:
+  name: TraceGuard
+  homepage: https://github.com/junseongparkk/traceguard
+  administrators:
+    - name: Junseong Park
+      affiliation: Independent researcher
+      social: https://github.com/junseongparkk
+      primary: true
+  repositories:
+    - name: traceguard
+      url: https://github.com/junseongparkk/traceguard
+      comment: Primary repository for TraceGuard, its MCP wrapper, the offline replay viewer and the test suite.
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    contact:
+      name: Junseong Park
+      email: junseongparkcom@gmail.com
+      social: https://github.com/junseongparkk
+      primary: true
+    policy: https://github.com/junseongparkk/traceguard/blob/main/SECURITY.md
+  documentation:
+    detailed-guide: https://github.com/junseongparkk/traceguard/blob/main/README.md
+    design: https://github.com/junseongparkk/traceguard/blob/main/docs/architecture.md
+
+repository:
+  url: https://github.com/junseongparkk/traceguard
+  status: active
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  core-team:
+    - name: Junseong Park
+      affiliation: Independent researcher
+      social: https://github.com/junseongparkk
+      primary: true
+  license:
+    url: https://github.com/junseongparkk/traceguard/blob/main/LICENSE
+    expression: MIT
+  documentation:
+    contributing-guide: https://github.com/junseongparkk/traceguard/blob/main/CONTRIBUTING.md
+    dependency-management-policy: https://github.com/junseongparkk/traceguard/blob/main/GOVERNANCE.md#dependency-management
+    governance: https://github.com/junseongparkk/traceguard/blob/main/GOVERNANCE.md
+    review-policy: https://github.com/junseongparkk/traceguard/blob/main/CONTRIBUTING.md#pull-requests
+    security-policy: https://github.com/junseongparkk/traceguard/blob/main/SECURITY.md
+  security:
+    assessments:
+      self:
+        name: TraceGuard security self-assessment
+        evidence: https://github.com/junseongparkk/traceguard/blob/main/docs/security-assessment.md
+        date: '2027-01-01'
+        comment: Self-assessment against the OpenSSF OSPS Baseline v2026-08-28 covering the actors, actions, attack surface and security controls of the repository.
+    tools:
+      - name: GitHub secret scanning
+        type: secret
+        comment: GitHub secret scanning and push protection are enabled on the repository.
+        rulesets:
+          - default
+        integration:
+          adhoc: true
+          ci: false
+          release: false
+        results: {}
