@@ -53,6 +53,19 @@ repository:
     governance: https://github.com/junseongparkk/traceguard/blob/main/GOVERNANCE.md
     review-policy: https://github.com/junseongparkk/traceguard/blob/main/CONTRIBUTING.md#pull-requests
     security-policy: https://github.com/junseongparkk/traceguard/blob/main/SECURITY.md
+  release:
+    automated-pipeline: true
+    distribution-points:
+      - uri: https://github.com/junseongparkk/traceguard/releases
+        comment: GitHub Releases (wheel, sdist, Sigstore bundle and SHA256SUMS)
+      - uri: https://pypi.org/project/traceguard-agent/
+        comment: PyPI (Trusted Publishing with PEP 740 provenance)
+    changelog: https://github.com/junseongparkk/traceguard/blob/main/CHANGELOG.md
+    attestations:
+      - name: SLSA build provenance bundle
+        location: https://github.com/junseongparkk/traceguard/releases/download/v{version}/traceguard_agent-{version}.sigstore.json
+        predicate-uri: https://slsa.dev/provenance/v1
+        comment: Sigstore bundle attached to each release published by the release workflow.
   security:
     assessments:
       self:

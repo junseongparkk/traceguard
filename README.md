@@ -13,6 +13,9 @@ Junseong Park · Independent researcher · B.B.A., Korea University
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/junseongparkk/traceguard/badge)](https://scorecard.dev/viewer/?uri=github.com/junseongparkk/traceguard)
 [![REUSE status](https://api.reuse.software/badge/github.com/junseongparkk/traceguard)](https://api.reuse.software/info/github.com/junseongparkk/traceguard)
 
+**OpenSSF OSPS Baseline Level 1: 24/24 Passed** against catalog `v2026-08-28`
+(see the [security self-assessment](https://github.com/junseongparkk/traceguard/blob/main/docs/security-assessment.md)).
+
 **A tool-calling ops agent whose runtime guard turns its own Sentry Agent
 Tracing spans into decisions — and an offline replay viewer for the envelopes
 the Sentry SDK produced.**
@@ -216,7 +219,7 @@ project); the import name is still `traceguard`.
 Releases are published to [PyPI](https://pypi.org/project/traceguard-agent/)
 from GitHub Actions through PyPI Trusted Publishing (OIDC, no long-lived API
 token), and every uploaded file carries a PEP 740 provenance attestation. To
-pin the release documented here: `pip install traceguard-agent==0.2.0`.
+pin the release documented here: `pip install traceguard-agent==0.2.1`.
 
 Or install from a checkout:
 
@@ -546,8 +549,8 @@ artifact attestations (`actions/attest`): a SLSA v1.0 Build Level 2 provenance
 statement signed through Sigstore and written to its public transparency log.
 Each release attaches the signed bundle
 (`traceguard_agent-<version>.sigstore.json`) and `SHA256SUMS` next to the wheel
-and the sdist. `v0.2.0` was built before this workflow existed and has no
-attestation.
+and the sdist. `v0.2.1` is the first release cut by this workflow; `v0.2.0` was
+built before it existed and has no attestation.
 
 To check a downloaded distribution:
 

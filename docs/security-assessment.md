@@ -9,11 +9,11 @@ SPDX-License-Identifier: MIT
 | Item | Value |
 | --- | --- |
 | Repository | `junseongparkk/traceguard` |
-| Assessed release | `v0.2.0` (package version `0.2.0`) |
+| Assessed release | `v0.2.1` (package version `0.2.1`) |
 | Assessment date | 2027-01-01 |
 | Assessed by | Junseong Park, project maintainer (self-assessment) |
 | Standard | OpenSSF Open Source Project Security Baseline, catalog version `v2026-08-28`, maturity levels 1 and 2 |
-| Supporting scan | local `pvtr` v0.23.2 with the `openssf/github-repo` 0.34.2 plugin, 2027-01-01 |
+| Supporting scan | local `pvtr` v0.23.2 with the `openssf/github-repo` 0.34.2 plugin, 2027-01-01: Level 1 24/24 Passed |
 
 This is a self-assessment by the maintainer. It has not been reviewed by an
 independent third party. The machine-readable declaration is in
@@ -100,7 +100,8 @@ and
 - **Privacy switches**: content capture can be disabled for live runs; tests
   check that the switches remove the content attributes.
 - **Continuous integration**: `tests.yml` runs 375 unittest tests, coverage,
-  ruff and bandit on Python 3.10 and 3.12 for pushes and pull requests.
+  ruff and bandit on Python 3.10 and 3.12 for pushes and pull requests. The
+  same 375 tests pass on the `v0.2.1` tag in the `release` workflow.
 - **Secret scanning**: GitHub secret scanning and push protection are enabled.
 - **Release pipeline**: `release.yml` builds from the tagged commit, attests
   the distributions with SLSA v1.0 Build Level 2 provenance through
@@ -150,10 +151,10 @@ repository. Status is the maintainer's assessment at the date above.
 | Requirement | Status | Evidence |
 | --- | --- | --- |
 | AC-04.01 CI workflow permissions are least privilege | Met | Every workflow declares `permissions`; default is read only. |
-| BR-02.01 Unique version per release | Met | `v0.2.0` matches `pyproject.toml` 0.2.0. |
-| BR-04.01 Release changelog | Met | CHANGELOG.md with a 0.2.0 section. |
+| BR-02.01 Unique version per release | Met | `v0.2.1` matches `pyproject.toml` 0.2.1. |
+| BR-04.01 Release changelog | Met | CHANGELOG.md with a 0.2.1 section. |
 | BR-05.01 Standardized dependency tooling | Met | pip metadata in `pyproject.toml`; pinned `requirements.txt`. |
-| BR-06.01 Signed release or manifest | Partly met | `release.yml` attaches a SLSA provenance bundle and `SHA256SUMS` for releases cut by the workflow. `v0.2.0` was published before the workflow existed and has no attestation. |
+| BR-06.01 Signed release or manifest | Met | The `v0.2.1` GitHub Release publishes a Sigstore-signed SLSA v1.0 Build Level 2 provenance bundle (`traceguard_agent-0.2.1.sigstore.json`) and `SHA256SUMS` next to the wheel and the sdist; `gh attestation verify` passes for both. `v0.2.0` was published before `release.yml` existed and has no attestation. |
 | DO-06.01 Dependency management policy | Met | GOVERNANCE.md dependency management section; `.github/dependabot.yml`. |
 | DO-07.01 Build from source instructions | Met | README Build from source section. |
 | GV-01.01 Members with sensitive access listed | Met | `project.administrators` and `repository.core-team` in security-insights.yml. |
@@ -171,9 +172,6 @@ repository. Status is the maintainer's assessment at the date above.
 
 ## Known gaps and open items
 
-- **Release attestation**: `v0.2.0` has no signed release asset. The next
-  release published by `release.yml` will carry the SLSA provenance bundle and
-  `SHA256SUMS`, which closes BR-06.01.
 - **Dependency graph**: GitHub dependency graph data was not available to the
   supporting scan. Dependencies are declared with pip metadata and pinned in
   `requirements.txt`, and Dependabot keeps them updated.
