@@ -11,6 +11,7 @@ SPDX-License-Identifier: MIT
 Junseong Park · Independent researcher · B.B.A., Korea University
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/junseongparkk/traceguard/badge)](https://scorecard.dev/viewer/?uri=github.com/junseongparkk/traceguard)
+[![REUSE status](https://api.reuse.software/badge/github.com/junseongparkk/traceguard)](https://api.reuse.software/info/github.com/junseongparkk/traceguard)
 
 **A tool-calling ops agent whose runtime guard turns its own Sentry Agent
 Tracing spans into decisions — and an offline replay viewer for the envelopes
