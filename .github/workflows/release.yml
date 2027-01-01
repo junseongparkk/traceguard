@@ -1,5 +1,9 @@
 name: release
 
+# Package releases (traceguard-agent) are tagged v{pyproject.version}, for example
+# v0.2.0. GitHub Action releases use their own tag line, action-v* (for example
+# action-v1.0.0), so they never match the v* trigger below. Any other v* tag that
+# is not the package tag is skipped with a notice instead of failing the run.
 on:
   push:
     tags:
@@ -18,6 +22,8 @@ jobs:
   build:
     name: Build and attest distributions
     runs-on: ubuntu-latest
+    outputs:
+      package_tag: ${{ steps.guard.outputs.package_tag }}
     permissions:
       contents: read
       id-token: write  # OIDC token for the Sigstore signing certificate.
@@ -33,47 +39,60 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt build
-
-      - name: Run tests
-        run: python -m unittest discover -s tests -t .
-
-      - name: Read project version and check the tag
-        id: version
+      - name: Check that the tag is the package release tag
+        id: guard
         env:
           TAG: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
         run: |
-          python - <<'PY' >> "$GITHUB_OUTPUT"
+          python - <<'PY'
           import os, pathlib, tomllib
 
           metadata = tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))
           version = metadata["project"]["version"]
           tag = os.environ["TAG"]
-          if os.environ["REF_TYPE"] == "tag" and tag != f"v{version}":
-              raise SystemExit(f"tag {tag!r} does not match pyproject.toml version {version!r}")
-          print(f"version={version}")
+          expected = f"v{version}"
+          package_tag = os.environ["REF_TYPE"] != "tag" or tag == expected
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"package_tag={'true' if package_tag else 'false'}\n")
+              out.write(f"version={version}\n")
+          if not package_tag:
+              print(
+                  f"::notice title=release::Tag {tag} is not the package release tag {expected}; "
+                  "nothing is built or released. GitHub Action releases use action-v* tags."
+              )
           PY
 
+      - name: Install dependencies
+        if: steps.guard.outputs.package_tag == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt build
+
+      - name: Run tests
+        if: steps.guard.outputs.package_tag == 'true'
+        run: python -m unittest discover -s tests -t .
+
       - name: Build sdist and wheel
+        if: steps.guard.outputs.package_tag == 'true'
         run: python -m build
 
       - name: Attest build provenance
         id: attest
+        if: steps.guard.outputs.package_tag == 'true'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: 'dist/*'
 
       - name: Add the attestation bundle to the release assets
+        if: steps.guard.outputs.package_tag == 'true'
         env:
           BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.guard.outputs.version }}
         run: cp "$BUNDLE_PATH" "dist/traceguard_agent-${VERSION}.sigstore.json"
 
       - name: Upload release assets
+        if: steps.guard.outputs.package_tag == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-assets
@@ -84,7 +103,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: build
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: needs.build.outputs.package_tag == 'true' && github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write  # Create the release and upload its assets.

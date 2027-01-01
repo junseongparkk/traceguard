@@ -1,0 +1,147 @@
+name: TraceGuard Receipt Verifier
+description: Check a TraceGuard receipt ledger hash chain for tampering and report the result in the job summary.
+author: Junseong Park
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  receipt_path:
+    description: Path to the TraceGuard receipt ledger (receipt.jsonl) to verify, relative to the workspace.
+    required: true
+  version:
+    description: Version of the traceguard-agent package to install from PyPI.
+    required: false
+    default: "0.2.0"
+  python_version:
+    description: Python version used to install and run traceguard-agent.
+    required: false
+    default: "3.12"
+  min_entries:
+    description: Minimum number of ledger entries required before the chain is checked. Use 0 to accept an empty ledger.
+    required: false
+    default: "1"
+
+outputs:
+  verified:
+    description: "'true' when the receipt ledger hash chain is intact, otherwise 'false'."
+    value: ${{ steps.verify.outputs.verified }}
+  entries:
+    description: Number of non-empty entries read from the receipt ledger.
+    value: ${{ steps.verify.outputs.entries }}
+  result:
+    description: Output message from the traceguard verify command.
+    value: ${{ steps.verify.outputs.result }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python_version }}
+
+    - name: Install traceguard-agent
+      shell: bash
+      env:
+        TG_VERSION: ${{ inputs.version }}
+      run: |
+        if ! printf '%s' "$TG_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([._-][0-9A-Za-z.-]+)?$'; then
+          echo "::error title=TraceGuard::Invalid version input '${TG_VERSION}'. Use a PyPI release such as 0.2.0."
+          exit 1
+        fi
+        python -m pip install --no-cache-dir "traceguard-agent==${TG_VERSION}"
+
+    - name: Verify receipt ledger
+      id: verify
+      shell: bash
+      env:
+        RECEIPT_PATH: ${{ inputs.receipt_path }}
+        TG_VERSION: ${{ inputs.version }}
+        PYTHON_VERSION: ${{ inputs.python_version }}
+        MIN_ENTRIES: ${{ inputs.min_entries }}
+      run: |
+        set -u
+
+        verified="false"
+        state="FAIL"
+        entries="0"
+        message=""
+        min_entries="${MIN_ENTRIES:-1}"
+
+        case "$min_entries" in
+          ''|*[!0-9]*)
+            message="min_entries must be a non-negative integer, got: ${min_entries}"
+            min_entries="-1"
+            ;;
+        esac
+
+        if [ -n "$message" ]; then
+          :
+        elif [ -z "${RECEIPT_PATH:-}" ]; then
+          message="receipt_path is required"
+        elif [ ! -e "$RECEIPT_PATH" ]; then
+          message="receipt file not found: ${RECEIPT_PATH}"
+        elif [ ! -f "$RECEIPT_PATH" ]; then
+          message="receipt path is not a regular file: ${RECEIPT_PATH}"
+        else
+          entries="$(grep -cve '^[[:space:]]*$' -- "$RECEIPT_PATH" || true)"
+          entries="${entries:-0}"
+          if [ "$entries" -lt "$min_entries" ]; then
+            message="receipt ledger has ${entries} entries, at least ${min_entries} required"
+          else
+            set +e
+            message="$(python -m traceguard verify -- "$RECEIPT_PATH" 2>&1)"
+            status=$?
+            set -e
+            if [ "$status" -eq 0 ]; then
+              verified="true"
+              state="PASS"
+            else
+              message="$(printf '%s\n' "$message" | tail -n 1)"
+            fi
+          fi
+        fi
+
+        safe_path="$(printf '%s' "${RECEIPT_PATH:-}" | sed 's/|/\\|/g')"
+        safe_message="$(printf '%s\n' "$message" | head -n 1 | sed 's/|/\\|/g')"
+
+        out_file="${GITHUB_OUTPUT:-/dev/null}"
+        {
+          echo "verified=${verified}"
+          echo "entries=${entries}"
+          echo "result<<TG_RESULT_9f3c1a"
+          printf '%s\n' "$message"
+          echo "TG_RESULT_9f3c1a"
+        } >> "$out_file"
+
+        summary_file="${GITHUB_STEP_SUMMARY:-/dev/null}"
+        {
+          echo "## TraceGuard receipt verification"
+          echo
+          echo "| Field | Value |"
+          echo "| --- | --- |"
+          echo "| Result | **${state}** |"
+          echo "| Message | \`${safe_message}\` |"
+          echo "| Receipt | \`${safe_path}\` |"
+          echo "| Entries | ${entries} |"
+          echo "| Package | \`traceguard-agent==${TG_VERSION}\` |"
+          echo
+          echo "<details><summary>traceguard verify output</summary>"
+          echo
+          echo '```text'
+          printf '%s\n' "$message"
+          echo '```'
+          echo
+          echo "</details>"
+          echo
+          echo "Checked with traceguard-agent ${TG_VERSION} on Python ${PYTHON_VERSION}."
+        } >> "$summary_file"
+
+        if [ "$verified" = "true" ]; then
+          echo "$message"
+          exit 0
+        fi
+
+        echo "::error title=TraceGuard receipt verification::${safe_message}"
+        exit 1
