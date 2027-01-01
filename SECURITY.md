@@ -13,6 +13,9 @@ vulnerability reporting: open the repository's **Security** tab
 (<https://github.com/junseongparkk/traceguard/security>) and choose
 **Report a vulnerability**.
 
+You can also reach the maintainer by email at
+<junseongparkcom@gmail.com>.
+
 Do not open a public issue for a security problem, and do not include real
 customer data, API keys or Sentry DSNs in a report.
 

@@ -227,6 +227,32 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+## Build from source
+
+The package is built from `pyproject.toml` with `setuptools`. To build the
+wheel and the source distribution locally:
+
+```bash
+git clone https://github.com/junseongparkk/traceguard.git
+cd traceguard
+python -m venv .venv && source .venv/bin/activate
+python -m pip install --upgrade pip build
+python -m build
+python -m pip install dist/*.whl
+```
+
+Before opening a pull request, run the same checks as CI:
+
+```bash
+pip install -r requirements.txt
+pip install coverage ruff bandit
+python -m unittest discover -s tests -t .
+ruff check traceguard tests run_demo.py
+bandit -q -r traceguard -ll
+```
+
+The MCP wrapper in `mcp/` is built the same way from `mcp/pyproject.toml`.
+
 ## Quickstart (offline, no account, ~10 seconds)
 
 ```bash
