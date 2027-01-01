@@ -25,7 +25,7 @@ CONV = "conv_test_"
 
 
 def spans_for(records, conversation_id=None):
-    spans = all_spans(records)
+    spans = sorted(all_spans(records), key=lambda s: s.get("start_timestamp") or 0.0)
     if conversation_id is None:
         return spans
     return [s for s in spans if attr(s, "gen_ai.conversation.id") == conversation_id]
