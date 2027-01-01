@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """The runtime guard that sits in front of every tool call.
 
 Rules are deterministic and ordered deny-first:

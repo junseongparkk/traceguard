@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """MCP tool schemas and error behaviour, exercised through the real mcp SDK in-process."""
 
 from __future__ import annotations

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Before / after metrics computed from two captured runs.
 
 ``before`` is the unprotected baseline (no guard, no approval gate, no loop

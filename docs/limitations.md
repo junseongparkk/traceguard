@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Junseong Park
+
+SPDX-License-Identifier: MIT
+-->
+
 # Limitations and honest notes
 
 Keep these in mind when quoting numbers from this repo.

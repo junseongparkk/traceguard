@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """AB-14 case manifest: a fixed, pinned list of the AB-14 cases.
 
 The cases live in ``fixtures/ab14/cases.json`` and are pinned by

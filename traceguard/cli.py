@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """``python -m traceguard`` command line interface."""
 
 from __future__ import annotations

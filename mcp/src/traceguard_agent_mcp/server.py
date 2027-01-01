@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """MCP stdio server exposing four existing TraceGuard functions as tools."""
 
 from __future__ import annotations

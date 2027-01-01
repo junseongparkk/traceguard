@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Packaging metadata: README ownership marker, server.json, pyproject and version consistency."""
 
 from __future__ import annotations

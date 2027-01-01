@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 name: TraceGuard Receipt Verifier
 description: Check a TraceGuard receipt ledger hash chain for tampering and report the result in the job summary.
 author: Junseong Park

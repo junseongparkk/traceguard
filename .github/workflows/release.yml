@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 name: release
 
 # Package releases (traceguard-agent) are tagged v{pyproject.version}, for example

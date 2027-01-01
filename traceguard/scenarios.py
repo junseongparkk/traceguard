@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Scripted policies for the offline ``replay-ops-v1`` model.
 
 Each scenario is one small support task plus the next-step decision a model

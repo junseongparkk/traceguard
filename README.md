@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Junseong Park
+
+SPDX-License-Identifier: MIT
+-->
+
 # TraceGuard
 
 [![PyPI version](https://img.shields.io/pypi/v/traceguard-agent)](https://pypi.org/project/traceguard-agent/)

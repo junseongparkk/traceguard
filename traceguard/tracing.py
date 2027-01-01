@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Sentry Agent Tracing setup for TraceGuard.
 
 Two ways to run the agent:

@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Junseong Park
+
+SPDX-License-Identifier: MIT
+-->
+
 # Security Policy
 
 ## Reporting a vulnerability

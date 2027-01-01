@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Junseong Park
+
+SPDX-License-Identifier: MIT
+-->
+
 # What is on a TraceGuard span (and where it lands in Sentry)
 
 TraceGuard follows Sentry's *Manual Instrumentation for Python* (sentry-sdk

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Path checks for the traceguard-agent-mcp tools.
 
 Every path a tool reads or writes must stay inside one directory: the server's

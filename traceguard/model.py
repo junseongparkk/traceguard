@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Model layer: message formats, the offline replay model and an OpenAI-compatible client.
 
 TraceGuard keeps conversations in a tiny provider-neutral form::

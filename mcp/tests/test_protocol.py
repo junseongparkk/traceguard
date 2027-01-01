@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """End-to-end MCP over stdio: a real subprocess, initialize handshake, tools/list, tool calls."""
 
 from __future__ import annotations

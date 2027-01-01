@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 import unittest
 
 from traceguard.approvals import ApprovalError, ApprovalStore, arguments_digest

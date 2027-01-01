@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Junseong Park
+
+SPDX-License-Identifier: MIT
+-->
+
 # traceguard-agent-mcp
 
 <!-- mcp-name: io.github.junseongparkk/traceguard-agent -->

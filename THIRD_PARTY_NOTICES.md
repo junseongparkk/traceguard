@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Junseong Park
+
+SPDX-License-Identifier: MIT
+-->
+
 # Third-Party Notices
 
 TraceGuard is licensed under the MIT License (see LICENSE). TraceGuard does

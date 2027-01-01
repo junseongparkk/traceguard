@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Local tools for the OpsGuard demo agent and the small in-memory store they act on.
 
 Everything here is deterministic and offline: orders live in a dict, emails and

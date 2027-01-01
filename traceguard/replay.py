@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Deterministic replay viewer for captured Sentry envelopes.
 
 Reads the JSONL capture written by :mod:`traceguard.tracing` (the ``span`` items

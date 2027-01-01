@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Shared helpers for the unittest suite (stdlib only, no pytest required)."""
 
 from __future__ import annotations

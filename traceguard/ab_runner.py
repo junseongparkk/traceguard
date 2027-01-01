@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Reference checker and v0.1 section 5.5 record runner for the approval-binding
 fixture family (AB-00..AB-13 plus procedure fixtures AB-08, AX-01, AB-10b).
 

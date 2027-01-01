@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Approval-binding fixture family: AB-00 baseline, AB-01..AB-13 mutations,
 and the procedure fixtures beside them (AB-08, AX-01, AB-10b).
 

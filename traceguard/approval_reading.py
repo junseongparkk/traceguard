@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Receiver-side readings for approval binding and revocation order.
 
 This module carries the receiver-side rules raised on the approval-binding

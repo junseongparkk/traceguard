@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """The four tool bodies: thin calls into traceguard's existing functions.
 
 Nothing here analyses, parses or renders on its own.  Each function checks the

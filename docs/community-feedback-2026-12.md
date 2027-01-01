@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Junseong Park
+
+SPDX-License-Identifier: MIT
+-->
+
 # Community feedback, 29–31 Dec 2026
 
 Branch `community-feedback-20261230`, based on `b43af95`, pushed to `origin`

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Direct execution of the four tool bodies against the real traceguard functions."""
 
 from __future__ import annotations

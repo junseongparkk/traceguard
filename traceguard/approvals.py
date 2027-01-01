@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Approval queue for tool calls the guard held.
 
 A held call is stored with the exact tool name, arguments and a SHA-256 digest

@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Junseong Park
+
+SPDX-License-Identifier: MIT
+-->
+
 # Contributing to TraceGuard
 
 TraceGuard is a small, self-contained Python project. Issues and pull requests

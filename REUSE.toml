@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
+version = 1
+
+SPDX-PackageName = "traceguard-agent"
+SPDX-PackageSupplier = "Junseong Park <370100006+junseongparkk@users.noreply.github.com>"
+SPDX-PackageDownloadLocation = "https://github.com/junseongparkk/traceguard"
+
+# Test fixtures and pinned conformance cases: data files kept byte-exact
+# because manifests pin their SHA-256 digests, so they carry no inline header.
+[[annotations]]
+path = ["fixtures/**", "tests/fixtures/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Junseong Park"
+SPDX-License-Identifier = "MIT"
+
+# Generated demo output, documentation images and the MCP registry manifest:
+# data/binary files that cannot carry a comment header.
+[[annotations]]
+path = ["examples/**", "docs/images/**", "docs/screenshots_live_sentry/**", "mcp/server.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Junseong Park"
+SPDX-License-Identifier = "MIT"

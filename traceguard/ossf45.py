@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """OpenSSF #64 section 4.5 approval-lifecycle rows and receive-side delivery.
 
 Implements the follow-up from the ossf/ai-ml-security issue #64 thread

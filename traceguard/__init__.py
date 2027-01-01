@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """TraceGuard: a guarded tool-calling agent traced with Sentry Agent Tracing.
 
 The package contains three pieces that can be used separately:

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 import unittest
 
 from traceguard.guard import Guard, GuardConfig, GuardState, call_key

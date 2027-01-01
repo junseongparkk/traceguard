@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """AB-14 paired recovery test (Cesar Agliardi Pereira — ALAYA-999 Research Project, Brazil, 2026-12-30).
 
 The question: a gate that accepts every fresh, authenticated "not withdrawn"

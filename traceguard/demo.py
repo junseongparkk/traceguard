@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """The before/after demo harness used by ``run_demo.py`` and ``traceguard demo``.
 
 ``before`` runs every scenario on the unprotected baseline: no guard, no

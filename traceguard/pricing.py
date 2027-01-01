@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Token price table used to turn ``gen_ai.usage.*`` counts into dollars.
 
 The numbers below are a small, editable configuration table (USD per 1,000,000

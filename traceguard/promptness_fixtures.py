@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Approval-reading promptness fixture set: a profile text and 21 pinned cases.
 
 ``traceguard/approval_reading.py`` at ``433a4abb`` signs ``applied_at``,

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """The OpsGuard agent loop, instrumented with Sentry Agent Tracing spans.
 
 Span tree for one run::

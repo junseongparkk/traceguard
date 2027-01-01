@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Offline verifier for the proposed publisher-side reliance record.
 
 Revision 0.2 incorporates the receiver-side feedback from Xinghua Zhao

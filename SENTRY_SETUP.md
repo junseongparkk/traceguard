@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Junseong Park
+
+SPDX-License-Identifier: MIT
+-->
+
 # Send TraceGuard's traces to Sentry in 30 seconds
 
 Everything below is one-time setup. After step 2 you have **11 traces / 87 spans**

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Junseong Park
+#
+# SPDX-License-Identifier: MIT
+
 """Hash-chained ledger of guard decisions, approvals and executions.
 
 Each entry stores the SHA-256 hash of the previous entry (``prev_hash``) and
