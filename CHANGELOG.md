@@ -8,6 +8,14 @@ SPDX-License-Identifier: MIT
 
 Human-readable summary of each release. Versions follow Semantic Versioning.
 
+## 0.2.1 - 2027-01-01
+
+- First release published by the `release` workflow: the GitHub Release carries
+  a Sigstore-signed SLSA v1.0 Build Level 2 provenance bundle
+  (`traceguard_agent-0.2.1.sigstore.json`) and a `SHA256SUMS` manifest next to
+  the wheel and the sdist.
+- No library or CLI changes since 0.2.0.
+
 ## 0.2.0 — 2027-01-01
 
 - Distribution renamed to `traceguard-agent` (the PyPI name `traceguard`
